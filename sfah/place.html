@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 Place · You Are the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="place">
+
+<header class="page wrap">
+  <div class="top"><div class="num">03</div><div><p class="eyebrow">Move three</p><h1>Place</h1></div></div>
+  <p class="claim">Meaning is a location. Put similar things near each other, and what you learn about one carries over to its neighbours.</p>
+  <div class="role">On this page you are <b>the embedding</b>, then <b>the retriever</b>, then <b>the decoder</b>.</div>
+</header>
+
+<!-- 1 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">1 / 4</p>
+    <h2>Meaning is a set of coordinates</h2>
+    <div class="try">
+      <span class="try-label you">You are the embedding</span>
+      <h3>Find your way using numbers alone</h3>
+      <p class="ask">Training has given each of your tokens a position: a list of numbers called an <em>embedding</em>. Yours have two numbers each; a real model's have thousands. You don't know what any token means. All you have is this map.</p>
+      <svg id="fig-map" viewBox="0 0 640 380" role="img" aria-label="Twelve tokens placed by their two coordinates"></svg>
+      <p class="ask" style="margin-top:14px"><b>1.</b> Which of these four doesn't belong with the others?</p>
+      <div class="row" id="odd"></div>
+      <p class="ask" style="margin-top:18px"><b>2.</b> <span id="an-a"></span> is at <span class="mono" id="an-av"></span> and <span id="an-b"></span> is at <span class="mono" id="an-bv"></span>. Take that same step starting from <span id="an-c"></span> at <span class="mono" id="an-cv"></span>. Which token do you land on?</p>
+      <div class="row" id="analogy"></div>
+      <p class="feedback" id="q-say"></p>
+      <div class="row hidden" id="q-dec"><button class="btn acc decode-btn" type="button">Decode the tokens</button></div>
+      <p class="feedback decoded-only">The odd one out was <b>Tuesday</b> among three young animals, and the step was <b>man → woman</b>, which also takes <b>king → queen</b>. You worked out both without knowing a single word, because the map carried the meaning.</p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You answered with geometry. The odd one out was the point far from the other three. The analogy was arithmetic: find the step from one point to another, take the same step from somewhere else, and see what's nearest where you land. No word meant anything to you, and you didn't need it to.</p>
+        <p>That is the situation inside a model. To a counting table, token 4127 and token 380 are just different numbers, so everything has to be learned for each one separately. In 2000 a neural language model gave every word a learned embedding and made its guesses from those positions. Words used in similar ways got similar positions, so what the model learned about one carried over to its neighbours. In 2013 a much cheaper method trained such maps on billions of words, and steps like man→woman turned out to run in parallel all over the map.</p>
+      </div>
+      <div><div class="aside"><b>Who drew the map?</b>Nobody labelled these regions. In a real model the coordinates come out of training: tokens that turn up in the same kinds of places get pushed near each other. The next exercise shows how. Directions in a real embedding can stand for things like “plural”, “past tense” or “capital city of”, each along its own axis.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">2 / 4</p>
+    <h2>Know a word by its company</h2>
+    <div class="try">
+      <span class="try-label you">You are the embedding, in training</span>
+      <h3>Place a token you've never placed</h3>
+      <p class="ask">Thirteen tokens already have places on your map. A new one, <span id="wug-chip"></span>, has just turned up in your training text. Read the lines it appears in (click it to find them), see which tokens turn up in the same spots, then click the map where you think it belongs.</p>
+      <div id="corpus-wug"></div>
+      <svg id="fig-wug" viewBox="0 0 640 340" role="img" aria-label="A token map: click to place the new token" style="cursor:crosshair;margin-top:14px"></svg>
+      <p class="feedback" id="wug-say"></p>
+      <div class="row hidden" id="wug-dec"><button class="btn acc decode-btn" type="button">Decode the tokens</button></div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Three lines were enough to place a token you knew nothing about. You didn't need a definition, only its company: it filled the same gaps as two tokens already on the map, so it went next to them. Decoded, the new token is <b>wug</b>, a made-up word, and the lines say someone poured it into a glass, that it was cold and sweet, and that it got spilled on a shirt. The linguist J. R. Firth put it as “you shall know a word by the company it keeps”.</p>
+        <p>The 2013 word-vector method is this idea run at scale. Slide a window along a billion words. For each word, nudge its position toward the words that appear around it and away from random words. You did the same thing: tokens that turn up in the same kinds of lines end up in the same place. That is also how the map in part 1 got drawn.</p>
+      </div>
+      <div><div class="aside"><b>Where the map goes wrong</b>The map learns whatever the text implies, including its stereotypes. If “nurse” mostly appears near “she” in the training text, it ends up near “she” on the map. The map reflects how words were used, not what is true.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">3 / 4</p>
+    <h2>Find by nearness</h2>
+    <div class="try">
+      <span class="try-label you">You are the retriever</span>
+      <h3>Fetch the passage that answers the question</h3>
+      <p class="ask">A question has come in: <span id="rag-q" class="tokline"></span> You have six passages, A to F, and you can't read any of them. What you do have is a position on the map for the question and for every passage. Pick the one passage you'd hand to a model so that it can answer.</p>
+      <div class="pair" id="rag" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"></div>
+      <svg id="fig-rag" viewBox="0 0 640 260" role="img" aria-label="The question and six passages placed on a map"></svg>
+      <p class="feedback" id="rag-say"></p>
+      <div class="row hidden" id="rag-dec"><button class="btn acc decode-btn" type="button">Decode the tokens</button></div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Without meaning, there are two things you can match on: shared tokens, or nearness on the map. The passage that shares the most tokens with the question is A. Decoded, it is about a gift shop that sells tall glasses and Eiffel keyrings, and it is useless. The nearest passage on the map is B, which gives the Eiffel Tower's height. Retrieval systems trust the map: put the question and every passage on it, then fetch whatever sits closest to the question.</p>
+        <p>Then they hand those passages to the model as context, which is move 02, <a href="look.html">Look</a>, working with move 03. The model doesn't need to have memorised the Eiffel Tower's height, only to read it. Facts can change without retraining, and every answer can point to its source.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">4 / 4</p>
+    <h2>Pictures have places too</h2>
+    <div class="try">
+      <span class="try-label you">You are the decoder</span>
+      <h3>Walk from one shape to another</h3>
+      <p class="ask">Two ways to get halfway between a circle and a star. Mix the pixels, or walk across a map of shapes. Slide each and judge which one gives a real shape at every point along the way.</p>
+      <div class="row"><button class="btn" id="mode-px" aria-pressed="true">Mix the pixels</button><button class="btn" id="mode-lat" aria-pressed="false">Walk the map</button></div>
+      <div class="row"><span>circle</span><input type="range" id="lat" min="0" max="1" step="0.01" value="0.5" aria-label="Position between circle and star"><span>star</span></div>
+      <svg id="fig-lat" viewBox="0 0 640 200" role="img" aria-label="A shape halfway between a circle and a star"></svg>
+      <p class="feedback" id="lat-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Mixing pixels gave you a ghost, a circle and a star stacked on top of each other, which is not a shape at all. Walking the map gave you a real shape at every step: a circle growing points. The map knows the space of shapes; the pixels don't.</p>
+        <p>Image models learn maps like this. A 2013 method, the variational autoencoder, squeezes each image to a point in a small space and is trained so that every point decodes back to a plausible picture, including points no training image ever occupied. Modern image generators work in a learned space like this rather than on raw pixels. When a model “imagines” something new, it is visiting a part of the map that nothing in the training set occupied.</p>
+      </div>
+      <div class="evidence">
+        <p class="label">The papers that turned this dial</p>
+        <ol>
+          <li><b>2000</b><div><cite>A Neural Probabilistic Language Model</cite><span>Each word gets a learned vector; similar words share what they learn.</span></div></li>
+          <li><b>2012</b><div><cite>ImageNet Classification with Deep Convolutional Neural Networks</cite><span>Layers learn their own spaces for pictures, from edges up to objects.</span></div></li>
+          <li><b>2013</b><div><cite>Efficient Estimation of Word Representations in Vector Space</cite><span>The parallel steps: king − man + woman ≈ queen.</span></div></li>
+          <li><b>2013</b><div><cite>Auto-Encoding Variational Bayes</cite><span>A smooth space for images, where every point decodes to a picture.</span></div></li>
+          <li><b>2020</b><div><cite>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</cite><span>Find what is near the question, then use it.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <p class="rule"><small>Rule of thumb</small>A model generalises because it knows what is similar to what. Its sense of similarity sets the limit on what it can work out.</p>
+  </div>
+</section>
+
+<div id="pager"></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+/* ---- 1. vectors ---- */
+const LEX = makeLex(['cat', 'kitten', 'puppy', 'dog', 'man', 'woman', 'king', 'queen', 'prince', 'Monday', 'Tuesday', 'Friday'], 23);
+const V = { cat: [-4.6, 2.4], kitten: [-3.6, 2.9], puppy: [-3.0, 1.6], dog: [-4.2, 1.2], man: [0.4, 2.6], woman: [2.6, 2.2], king: [0.0, 0.6], queen: [2.2, 0.2], prince: [-0.6, -0.4],
+  Monday: [-4.4, -2.2], Tuesday: [-3.4, -2.8], Friday: [-4.8, -3.0] };
+const MX = x => 320 + x * 50, MY = y => 180 - y * 50, fmt = ([x, y]) => `(${x.toFixed(1)}, ${y.toFixed(1)})`;
+const ms = $('fig-map');
+for (let x = -6; x <= 6; x++) {
+  el('line', { x1: MX(x), x2: MX(x), y1: MY(3.5), y2: MY(-3.5), stroke: RULE, 'stroke-width': x ? 1 : 1.6 }, ms);
+  if (x % 2 === 0) tx(ms, MX(x), MY(-3.5) + 16, String(x), { 'text-anchor': 'middle', 'font-size': 11, fill: INK3, 'font-family': 'IBM Plex Mono' });
+}
+for (let y = -3; y <= 3; y++) {
+  el('line', { x1: MX(-6), x2: MX(6), y1: MY(y), y2: MY(y), stroke: RULE, 'stroke-width': y ? 1 : 1.6 }, ms);
+  tx(ms, MX(-6) - 6, MY(y) + 4, String(y), { 'text-anchor': 'end', 'font-size': 11, fill: INK3, 'font-family': 'IBM Plex Mono' });
+}
+const blobs = el('g', { class: 'decoded-only' }, ms);
+[[[-5.3, 3.4, 2.9, 2.6], 'ANIMALS'], [[-1.2, 3.4, 4.4, 4.2], 'PEOPLE'], [[-5.4, -1.6, 2.6, 1.8], 'DAYS']].forEach(([[x, y, w, hh], lab]) => {
+  el('rect', { x: MX(x), y: MY(y), width: w * 50, height: hh * 50, rx: 30, fill: COOL, opacity: .08 }, blobs);
+  tx(blobs, MX(x) + 14, MY(y) + 18, lab, { fill: COOL, 'font-size': 11, 'font-weight': 600, 'letter-spacing': '.12em' });
+});
+const arrows = el('g', {}, ms);
+for (const w in V) {
+  const [x, y] = V[w];
+  tokSvg(ms, LEX, w, MX(x), MY(y), 20);
+  tx(ms, MX(x), MY(y) + 22, fmt(V[w]), { 'text-anchor': 'middle', 'font-size': 10, fill: INK3, 'font-family': 'IBM Plex Mono', class: 'encoded-only' });
+}
+function chipQuiz(box, words, right, cb) {
+  words.forEach(w => {
+    const b = h('button', 'btn'); b.type = 'button'; b.appendChild(tok(LEX, w)); b.style.padding = '4px 8px';
+    b.onclick = () => { $(box).querySelectorAll('.btn').forEach(x => x.classList.remove('right', 'wrong')); b.classList.add(w === right ? 'right' : 'wrong'); cb(w === right); };
+    $(box).appendChild(b);
+  });
+}
+[['an-a', 'man'], ['an-b', 'woman'], ['an-c', 'king']].forEach(([id, w]) => { $(id).appendChild(tok(LEX, w)); $(id + 'v').textContent = fmt(V[w]); });
+function drawArrows() {
+  arrows.innerHTML = '';
+  const defs = el('defs', {}, arrows);
+  el('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs).appendChild(el('path', { d: 'M0 0 L10 5 L0 10z', fill: ACC }));
+  const d = [V.woman[0] - V.man[0], V.woman[1] - V.man[1]];
+  [['man', 'woman'], ['king', 'queen']].forEach(([a, b]) => el('line', { x1: MX(V[a][0]) + 10, y1: MY(V[a][1]), x2: MX(V[a][0] + d[0]) - 12, y2: MY(V[a][1] + d[1]), stroke: ACC, 'stroke-width': 2.2, 'marker-end': 'url(#arr)' }, arrows));
+}
+let q1 = false, q2 = false;
+const upd = () => {
+  const d = [V.woman[0] - V.man[0], V.woman[1] - V.man[1]], land = [V.king[0] + d[0], V.king[1] + d[1]];
+  if (q1 && q2) {
+    $('q-say').innerHTML = `Both right. The step was <span class="mono">(${d[0].toFixed(1)}, ${d[1].toFixed(1)})</span>, and taking it from <span class="mono">${fmt(V.king)}</span> lands at <span class="mono">${fmt(land)}</span>, exactly where that token sits. The arrows on the map show both steps.`;
+    drawArrows(); $('q-dec').classList.remove('hidden'); Card.set('done-place', 1);
+  }
+  else if (q1) $('q-say').textContent = 'Right: that one sits far from the other three. Now the second one.';
+  else if (q2) { $('q-say').textContent = 'Right. Now the first one.'; drawArrows(); }
+  else $('q-say').textContent = 'Not that one. Look at where each of the four sits on the map.';
+};
+chipQuiz('odd', ['cat', 'kitten', 'Tuesday', 'puppy'], 'Tuesday', ok => { q1 = ok; upd(); });
+chipQuiz('analogy', ['prince', 'queen', 'woman', 'Friday'], 'queen', ok => { q2 = ok; upd(); });
+
+/* ---- 2. wug ---- */
+const LW = makeLex(['wug', 'cat', 'dog', 'horse', 'soda', 'juice', 'milk', 'tea', 'hammer', 'saw', 'drill', 'Paris', 'Tokyo', 'Cairo',
+  'she', 'poured', 'the', 'into', 'a', 'glass', 'was', 'cold', 'and', 'sweet', 'he', 'spilled', 'on', 'his', 'shirt', 'fed', 'at', 'night', 'hungry',
+  'swung', 'nail', 'used', 'wood', 'they', 'flew', 'to', 'in', 'May', 'rode', '.'], 83);
+const CWUG = ['she poured the soda into a glass .', 'she poured the juice into a glass .', 'the milk was cold and sweet .', 'he spilled the juice on his shirt .',
+  'she fed the cat at night .', 'the dog was hungry at night .', 'he swung the hammer at the nail .', 'she used the saw on the wood .',
+  'they flew to Paris at night .', 'they flew to Tokyo in May .', 'he rode the horse to Cairo .',
+  'she poured the wug into a glass .', 'the wug was cold and sweet .', 'he spilled the wug on his shirt .'];
+$('wug-chip').appendChild(tok(LW, 'wug'));
+const cwug = corpusView($('corpus-wug'), CWUG, LW);
+const ws = $('fig-wug');
+const WP = { cat: [80, 70], dog: [140, 100], horse: [190, 60], soda: [480, 90], juice: [540, 130], milk: [440, 150], tea: [560, 70], hammer: [90, 260], saw: [160, 290], drill: [200, 240], Paris: [430, 270], Tokyo: [520, 300], Cairo: [560, 240] };
+const GRP = [[[40, 24, 200, 110], 'ANIMALS'], [[410, 30, 200, 150], 'DRINKS'], [[50, 200, 200, 120], 'TOOLS'], [[400, 200, 210, 120], 'CITIES']];
+GRP.forEach(([[x, y, w, hh], lab]) => {
+  el('rect', { x, y, width: w, height: hh, rx: 40, fill: COOL, opacity: .07 }, ws);
+  tx(ws, x + 18, y + 22, lab, { fill: COOL, 'font-size': 11, 'font-weight': 600, 'letter-spacing': '.12em', class: 'decoded-only' });
+});
+for (const w in WP) tokSvg(ws, LW, w, WP[w][0], WP[w][1], 20);
+let wugDone = false;
+ws.addEventListener('click', ev => {
+  if (wugDone) return;
+  const pt = ws.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const p = pt.matrixTransform(ws.getScreenCTM().inverse());
+  const hit = GRP.find(([[x, y, w, hh]]) => p.x >= x - 20 && p.x <= x + w + 20 && p.y >= y - 20 && p.y <= y + hh + 20);
+  el('circle', { cx: p.x, cy: p.y, r: 16, fill: 'none', stroke: ACC, 'stroke-width': 2, 'stroke-dasharray': '3 3' }, ws);
+  tokSvg(ws, LW, 'wug', p.x, p.y, 20);
+  const near = Object.entries(WP).map(([w, [x, y]]) => [w, Math.hypot(x - p.x, y - p.y)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map(a => a[0]);
+  wugDone = true;
+  const where = hit ? hit[1].toLowerCase() : 'open space';
+  Card.set('place-wug', where); Card.set('done-place', 1);
+  const say = $('wug-say'); say.innerHTML = '';
+  if (where === 'drinks') say.append('You put it beside ', tok(LW, near[0]), ' and ', tok(LW, near[1]), '. In your lines it filled exactly the gaps that ', tok(LW, 'soda'), ', ', tok(LW, 'juice'), ' and ', tok(LW, 'milk'), ' filled. Three lines were enough.');
+  else say.append('You put it near ', tok(LW, near[0]), '. Check the lines again: which tokens filled the same gaps as ', tok(LW, 'wug'), '? Click ', tok(LW, 'poured'), ' in the corpus to compare.');
+  $('wug-dec').classList.remove('hidden');
+});
+
+/* ---- 3. retrieval by nearness ---- */
+const RQ = 'how tall is the Eiffel tower';
+const PASS = [
+  ['the tower gift shop sells tall glasses and Eiffel keyrings', [150, 70]],
+  ['Gustave Eiffel built the iron tower in Paris and it rises about 330 metres', [355, 150]],
+  ['the Elizabeth tower in London stands about 96 metres high', [420, 95]],
+  ['giraffes are the tallest land animals', [520, 215]],
+  ['Paris has hundreds of cafés along the Seine', [140, 215]],
+  ['how to bake a tall layered sponge cake', [60, 130]],
+];
+const QPOS = [330, 120];
+const LR = makeLex([...new Set([RQ, ...PASS.map(p => p[0])].join(' ').split(' '))], 97);
+RQ.split(' ').forEach(w => $('rag-q').appendChild(tok(LR, w)));
+const qset = new Set(RQ.split(' '));
+const rs = $('fig-rag');
+for (let x = 40; x <= 600; x += 40) el('line', { x1: x, x2: x, y1: 20, y2: 240, stroke: RULE }, rs);
+for (let y = 20; y <= 240; y += 40) el('line', { x1: 40, x2: 600, y1: y, y2: y, stroke: RULE }, rs);
+const dist = PASS.map(([, p]) => Math.hypot(p[0] - QPOS[0], p[1] - QPOS[1]) / 40);
+PASS.forEach(([, [x, y]], i) => { el('circle', { cx: x, cy: y, r: 13, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, rs); tx(rs, x, y + 5, 'ABCDEF'[i], { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600 }); });
+el('circle', { cx: QPOS[0], cy: QPOS[1], r: 9, fill: ACC }, rs); tx(rs, QPOS[0], QPOS[1] - 16, 'question', { 'text-anchor': 'middle', 'font-size': 13, fill: ACC, 'font-weight': 600 });
+const lines = el('g', {}, rs);
+const rag = $('rag'); let ragDone = false;
+PASS.forEach(([t], i) => {
+  const b = h('button', 'answer'); b.type = 'button';
+  const words = t.split(' '), shared = words.filter(w => qset.has(w)).length;
+  b.innerHTML = `<small>Passage ${'ABCDEF'[i]}</small>`;
+  const row = h('span', 'tokline'); words.forEach(w => row.appendChild(tok(LR, w, { cls: qset.has(w) ? 'shared' : '' }))); b.appendChild(row);
+  b.insertAdjacentHTML('beforeend', `<span class="mono sim hidden" style="display:block;margin-top:8px;color:var(--acc)">${shared} token${shared === 1 ? "" : "s"} shared with the question · distance ${dist[i].toFixed(1)}</span>`);
+  b.onclick = () => {
+    rag.querySelectorAll('.answer').forEach(x => x.classList.remove('picked')); b.classList.add('picked');
+    rag.querySelectorAll('.sim').forEach(x => x.classList.remove('hidden')); rag.classList.add('show-shared');
+    lines.innerHTML = '';
+    PASS.forEach(([, [x, y]], j) => el('line', { x1: QPOS[0], y1: QPOS[1], x2: x, y2: y, stroke: j === 1 ? ACC : INK3, 'stroke-width': j === 1 ? 2 : 1, 'stroke-dasharray': j === 1 ? '' : '3 4' }, lines));
+    const right = i === 1;
+    $('rag-say').innerHTML = right ? 'Right: <b>B</b> sits closest to the question on the map. Now look at the shared tokens, which are outlined: <b>A</b> shares the most, and sits far away.'
+      : i === 0 ? '<b>A</b> shares the most tokens with the question, which is all you could see in it. But on the map it sits far away. The retriever would fetch <b>B</b>, the nearest.'
+      : i === 2 ? 'Close, but <b>B</b> is closer on the map. Decode and you’ll see why C was a near miss.'
+      : 'Not that one. On the map, <b>B</b> sits closest to the question.';
+    $('rag-dec').classList.remove('hidden');
+    if (!ragDone) { ragDone = true; Card.set('place-retrieve', right ? 'right first time' : 'picked ' + 'ABCDEF'[i] + ' first'); }
+  };
+  rag.appendChild(b);
+});
+
+/* ---- 4. latent walk ---- */
+const ls = $('fig-lat'); let mode = 'px';
+function shape(a, cx, cy, R) {
+  let d = '';
+  for (let k = 0; k <= 200; k++) {
+    const th = k / 200 * 2 * Math.PI - Math.PI / 2;
+    const r = R * (1 - a * .45 * (1 - Math.pow(Math.abs(Math.cos(2.5 * (th + Math.PI / 2))), 1.2) * 1)) ;
+    d += (k ? 'L' : 'M') + (cx + r * Math.cos(th)).toFixed(1) + ' ' + (cy + r * Math.sin(th)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function drawLat() {
+  const t = +$('lat').value; ls.innerHTML = '';
+  el('path', { d: shape(0, 70, 100, 56), fill: INK3, opacity: .5 }, ls);
+  el('path', { d: shape(1, 570, 100, 70), fill: INK3, opacity: .5 }, ls);
+  tx(ls, 70, 190, 'circle', { 'text-anchor': 'middle', fill: INK2, 'font-size': 13 }); tx(ls, 570, 190, 'star', { 'text-anchor': 'middle', fill: INK2, 'font-size': 13 });
+  if (mode === 'px') {
+    el('path', { d: shape(0, 320, 100, 70), fill: INK, opacity: (1 - t) * .9 }, ls);
+    el('path', { d: shape(1, 320, 100, 76), fill: INK, opacity: t * .9 }, ls);
+  } else el('path', { d: shape(t, 320, 100, 70 + t * 6), fill: INK }, ls);
+  tx(ls, 320, 194, mode === 'px' ? `${Math.round((1 - t) * 100)}% circle pixels + ${Math.round(t * 100)}% star pixels` : `a point ${Math.round(t * 100)}% of the way across the map`, { 'text-anchor': 'middle', fill: ACC, 'font-size': 13, 'font-weight': 600 });
+  $('lat-say').innerHTML = mode === 'px' ? 'Mixed pixels: around the middle you get a ghost of both shapes, which is not a shape at all.' : 'The map: every point is a real shape, a circle steadily growing points.';
+}
+function setMode(m) { mode = m; $('mode-px').setAttribute('aria-pressed', m === 'px'); $('mode-lat').setAttribute('aria-pressed', m === 'lat'); drawLat(); }
+$('mode-px').onclick = () => setMode('px'); $('mode-lat').onclick = () => setMode('lat');
+$('lat').addEventListener('input', drawLat); drawLat();
+})();
+</script>
+</body>
+</html>

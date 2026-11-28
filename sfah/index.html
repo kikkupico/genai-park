@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Are the Model: five moves behind generative AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index">
+
+<header class="cover wrap">
+  <p class="eyebrow">Seventy-five years of papers, five moves</p>
+  <h1>You are<br>the <em>model.</em></h1>
+  <p class="dek">There is a simple way to understand what a generative model does: do it yourself. You already can. Each time you read a sentence, you guess what comes next, keep an eye on the words that matter, place each word near others like it, adjust when you're wrong, and get better with practice.</p>
+</header>
+
+<section class="wrap">
+  <div class="after" style="margin-top:0">
+    <div class="text">
+      <p class="label">How this works</p>
+      <p>There are five moves. Each one gets a page, and on each page you take the model's place. You will predict text in a language you have never seen, from token numbers alone, because that is all a language model ever gets. You will hold a sentence in a memory with three slots, the way a recurrent network did. You will spread a hundred chips over possible next words, which is what a model actually outputs. You will turn dials to reduce an error, the way training does. You will rate answers, the way the people who shaped chat assistants did.</p>
+      <p>Do each exercise before you read the explanation under it. The explanation says what you just did and names the papers that turned it into a machine. By the end, the history of generative AI should read like a list of things you have already done yourself.</p>
+    </div>
+    <div>
+      <div class="aside"><b>Your model card</b>The site keeps quiet notes on how you play: your surprise per token, how much your memory held, how you rated answers. At the end, <a href="together.html">All together</a> shows them back to you as the spec sheet of the model you were. The notes stay in this browser only.</div>
+    </div>
+  </div>
+
+  <div class="movecards" id="cards">
+    <a class="movecard" href="guess.html" data-k="guess"><div class="n">01</div><b>Guess</b><p class="you">You play: the next-word predictor</p><p>Predict a line of tokens you can't read, place your bets on the next token, and act as the dice that pick it. You'll find that generating text is just guessing, over and over.</p></a>
+    <a class="movecard" href="look.html" data-k="look"><div class="n">02</div><b>Look</b><p class="you">You play: the context window, a memory, attention</p><p>See only what an early model saw. Squeeze a sentence through three memory slots. Then choose for yourself where to look.</p></a>
+    <a class="movecard" href="place.html" data-k="place"><div class="n">03</div><b>Place</b><p class="you">You play: the embedding</p><p>Learn a made-up word from the company it keeps, place it on a map of meaning, and fetch the passage closest to a question.</p></a>
+    <a class="movecard" href="correct.html" data-k="correct"><div class="n">04</div><b>Correct</b><p class="you">You play: the optimiser, backprop, the rater</p><p>Turn dials to lower an error, share out the blame for a mistake, and judge answers until a model learns your taste, including its flaws.</p></a>
+    <a class="movecard" href="grow.html" data-k="grow"><div class="n">05</div><b>Grow</b><p class="you">You play: the lab, then the model at answer time</p><p>Predict the next model before it is built, split a fixed budget between model size and data, and see what thinking longer buys.</p></a>
+    <a class="movecard" href="together.html" data-k="together" style="background:var(--ink);color:var(--bg);border-color:var(--ink)"><div class="n">∑</div><b>All together</b><p class="you" style="color:var(--acc-soft)">You get: your model card</p><p style="color:var(--ink3)">Follow one chat assistant through all five moves, see the spec sheet of the model you were, and see every landmark paper on one chart.</p></a>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <p class="eyebrow">The whole thing, compressed</p>
+    <p class="sentence"><b>Guess</b><sup>01</sup> the next piece from everything you can <b>see</b><sup>02</sup>, using a <b>map</b><sup>03</sup> of what is like what, both built up by <b>correction</b><sup>04</sup>, then <b>grow</b><sup>05</sup> all of it.</p>
+    <p class="text" style="margin-top:24px;color:var(--ink2)">That sentence covers almost every landmark paper from Shannon in 1948 to today's chat assistants. The pages that follow take it apart one clause at a time.</p>
+    <p><a class="btn acc" href="guess.html" style="text-decoration:none;display:inline-block;margin-top:8px">Start with move 01: Guess →</a></p>
+  </div>
+</section>
+
+<footer class="wrap text">
+  The approach borrows from great teaching books: a craft compressed into a few principles you can feel for yourself, so you can improvise instead of following recipes. Papers are named by title with the year of their first public version. Numbers in the exercises are made up for teaching unless stated otherwise.
+</footer>
+
+<script src="common.js"></script>
+<script>
+const c = Card.all();
+document.querySelectorAll('.movecard[data-k]').forEach(a => {
+  if (c['done-' + a.dataset.k]) { const s = h('span', 'done', '✓ played'); a.appendChild(s); }
+});
+</script>
+</body>
+</html>

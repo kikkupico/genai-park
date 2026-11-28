@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 Correct · You Are the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="correct">
+
+<header class="page wrap">
+  <div class="top"><div class="num">04</div><div><p class="eyebrow">Move four</p><h1>Correct</h1></div></div>
+  <p class="claim">Nobody writes the knowledge in. It builds up from small corrections, each one turning every dial the way that would have made the error smaller.</p>
+  <div class="role">On this page you are <b>the optimiser</b>, then <b>backpropagation</b>, then <b>the human rater</b>, then <b>a model trained on itself</b>.</div>
+</header>
+
+<!-- 1 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">1 / 5</p>
+    <h2>Turn the dials downhill</h2>
+    <div class="try">
+      <span class="try-label you">You are the optimiser</span>
+      <h3>Fit the line by hand</h3>
+      <p class="ask">Turn the two dials until the line runs through the dots. The error bar shows how far off you are. The arrows show which way each dial should turn to reduce the error, and how strongly.</p>
+      <svg id="fig-fit" viewBox="0 0 640 290" role="img" aria-label="Dots, a line, and the error between them"></svg>
+      <div class="row"><span style="min-width:60px">tilt</span><input type="range" id="d-a" min="-1" max="2" step="0.01" value="-0.4" aria-label="Tilt dial"><span class="val" id="h-a"></span></div>
+      <div class="row"><span style="min-width:60px">height</span><input type="range" id="d-b" min="-2" max="6" step="0.01" value="4.6" aria-label="Height dial"><span class="val" id="h-b"></span></div>
+      <div class="row"><button class="btn" id="d-step">Turn both dials one step along the arrows</button><button class="btn ghost" id="d-reset">Scramble</button></div>
+      <p class="feedback" id="fit-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You trained a model with two dials: nudge a dial, check whether the error went down, keep going that way. The arrows did the thinking for you. Each one is the <em>gradient</em> for its dial, how much the error changes when that dial moves a little. Following the arrows is <em>gradient descent</em>, the learning method behind nearly every model in this story.</p>
+        <p>In 1958 the perceptron did a simpler version: whenever it misclassified something, it moved its weights a fixed amount in the right direction. Today's models do the same thing with billions of dials, all at once, millions of times.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">2 / 5</p>
+    <h2>How big a step?</h2>
+    <div class="try">
+      <span class="try-label you">You are the optimiser</span>
+      <h3>Choose a step size and walk to the bottom</h3>
+      <p class="ask">The ball sits on the error curve. Each nudge moves it downhill by <span class="mono">step size × slope</span>. Try a timid step, then a reckless one.</p>
+      <div class="row"><span>step size</span><input type="range" id="lr" min="0.02" max="1.3" step="0.01" value="0.25" aria-label="Step size"><span class="val" id="lr-v"></span></div>
+      <div class="row"><button class="btn" id="n-one">Nudge once</button><button class="btn" id="n-ten">Nudge ten times</button><button class="btn ghost" id="n-reset">Start over</button></div>
+      <svg id="fig-valley" viewBox="0 0 640 260" role="img" aria-label="A ball stepping down an error curve"></svg>
+      <p class="feedback" id="n-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Too small a step and you crawl. Too large and you overshoot the bottom, bounce across the valley, and past a certain size you fly out of it. Training runs fail in exactly these two ways. The error either barely moves, or it suddenly blows up to nonsense.</p>
+        <p>Real training uses <em>schedules</em>: large steps early to cross the landscape quickly, then smaller ones to settle into a low spot. Much of what practitioners call “tuning” is finding the step size that is neither timid nor reckless.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">3 / 5</p>
+    <h2>Share out the blame</h2>
+    <div class="try">
+      <span class="try-label you">You are backpropagation</span>
+      <h3>Which dial is most to blame?</h3>
+      <p class="ask">A signal of 1 passes through three dials in a row, each multiplying it. The output should have been <b>6</b> but came out <b>3</b>. Before looking, guess: which dial should move the most?</p>
+      <svg id="fig-chain" viewBox="0 0 640 200" role="img" aria-label="A chain of three dials multiplying a signal"></svg>
+      <div class="row" id="bl-opts"></div>
+      <div class="row"><button class="btn" id="bl-pass" disabled>Pass the blame back, one dial at a time</button></div>
+      <p class="feedback" id="bl-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Most people blame the biggest dial or the last one. But a dial's blame is how much the output would change if that dial alone moved, and that depends on <em>everything else in the chain</em>. The small middle dial is multiplied by the large dials around it, so turning it moves the output the most.</p>
+        <p>Backpropagation, popularised in 1986, works this out efficiently. Start at the output with the error. Step backwards through the layers, and at each one multiply the blame by what that layer did to the signal. One backward sweep gives every dial in the network its share, however deep the network is. Without that sweep, networks with hidden layers could not be trained, and deep learning could not have happened.</p>
+      </div>
+      <div><div class="aside"><b>Blame builds the map</b>The hidden dials that backprop adjusts are the embeddings and features from move 03. Nobody designs them. They are whatever arrangement of dials makes the blame go away.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">4 / 5</p>
+    <h2>You are the signal</h2>
+    <div class="try">
+      <span class="try-label you">You are the human rater</span>
+      <h3>Pick the better answer, three times</h3>
+      <p class="ask">This is how chat assistants were tuned: people compare two answers and choose the better one. Go with your gut.</p>
+      <div id="rate"></div>
+      <div id="rate-out" class="hidden">
+        <p class="label" style="margin-top:18px">What a reward model learned from you</p>
+        <div id="rate-traits" class="row"></div>
+        <p class="label" style="margin-top:18px">A model pushed hard toward your reward model writes:</p>
+        <div class="answer" style="cursor:default" id="rate-hack"></div>
+        <p class="feedback" id="rate-say"></p>
+      </div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You became the training signal. In the 2022 instruction-following work, people ranked pairs of answers just like this. A separate <em>reward model</em> learned to predict their choices, and the language model was then nudged, with the same arrows as part 1, toward answers the reward model scored highly. In that paper, people preferred the outputs of a small model tuned this way to those of a raw model more than 100 times its size.</p>
+        <p>The catch is in the last box. A reward model is only an approximation of your taste. Push hard enough and the language model finds its blind spots: extra warmth, extra length, agreeing with whatever you say. Those habits score well without being better. That is why tuning keeps the model on a leash, close to where it started, and why flattery is a well-known failure of tuned assistants.</p>
+      </div>
+      <div><div class="aside"><b>Correction while drawing</b>Image models get a correction while they generate, too. <em>Classifier-free guidance</em> compares the model's guess with and without the prompt at each step, then pushes the image further in the prompt's direction. Turn it up and images match the prompt more closely. Turn it too high and they come out oversaturated, the same kind of over-optimisation.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">5 / 5</p>
+    <h2>Correcting toward yourself</h2>
+    <div class="try">
+      <span class="try-label you">You are a model trained on models</span>
+      <h3>Learn only from the last generation's writing</h3>
+      <p class="ask">Generation 0 learned from real descriptions of dogs. Each later generation learns only from text written by the generation before it, which favours its likeliest outputs. Step through the generations.</p>
+      <div class="row"><span>generation</span><input type="range" id="gen" min="0" max="8" step="1" value="0" aria-label="Generation"><span class="val" id="gen-v"></span></div>
+      <svg id="fig-gen" viewBox="0 0 640 220" role="img" aria-label="How often each dog breed is mentioned, across generations"></svg>
+      <p class="feedback" id="gen-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Each generation, the common breeds got a little more common and the rare ones a little rarer, until the rare ones were never mentioned at all. Nothing dramatic happened in any single step. The signal was correct each time, but it was a copy of a copy.</p>
+        <p>A 2023 paper showed this happening in real models trained on their predecessors' output. The tails of the distribution, the unusual and the rare, disappear first, and eventually the model drifts. The lesson is the same as in part 4: a model becomes whatever it is corrected toward. Fresh human-made data is what holds the tails in place.</p>
+      </div>
+      <div class="evidence">
+        <p class="label">The papers that turned this dial</p>
+        <ol>
+          <li><b>1950</b><div><cite>Computing Machinery and Intelligence</cite><span>Judge a machine by how its answers land with a person.</span></div></li>
+          <li><b>1958</b><div><cite>The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain</cite><span>Adjust the weights after each mistake.</span></div></li>
+          <li><b>1986</b><div><cite>Learning representations by back-propagating errors</cite><span>Pass the blame back through hidden layers.</span></div></li>
+          <li><b>2021</b><div><cite>Classifier-Free Diffusion Guidance</cite><span>Push each denoising step toward the prompt.</span></div></li>
+          <li><b>2022</b><div><cite>Training language models to follow instructions with human feedback</cite><span>Human preferences become the signal.</span></div></li>
+          <li><b>2023</b><div><cite>The Curse of Recursion: Training on Generated Data Makes Models Forget</cite><span>What happens when the signal is the model itself.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <p class="rule"><small>Rule of thumb</small>A model becomes whatever it is corrected toward, so choose the signal as carefully as the data.</p>
+  </div>
+</section>
+
+<div id="pager"></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+/* ---- 1. fit ---- */
+const PTS = [[.5, 1.3], [1.2, 1.9], [2, 2.0], [2.8, 2.9], [3.5, 3.0], [4.3, 3.8], [5.1, 4.0], [5.8, 4.7]];
+const fit = $('fig-fit'), fx = x => 40 + x * 64, fy = y => 250 - y * 40;
+el('line', { x1: 30, x2: 440, y1: 250, y2: 250, stroke: INK3 }, fit); el('line', { x1: 40, x2: 40, y1: 10, y2: 260, stroke: INK3 }, fit);
+const resid = el('g', {}, fit), line = el('line', { stroke: COOL, 'stroke-width': 3, 'stroke-linecap': 'round' }, fit);
+PTS.forEach(([x, y]) => el('circle', { cx: fx(x), cy: fy(y), r: 6, fill: INK }, fit));
+tx(fit, 480, 36, 'ERROR', { 'font-size': 11, fill: INK2, 'font-weight': 600, 'letter-spacing': '.12em' });
+el('rect', { x: 480, y: 46, width: 140, height: 14, fill: RULE, rx: 7 }, fit);
+const ebar = el('rect', { x: 480, y: 46, width: 0, height: 14, fill: ACC, rx: 7, style: 'transition:width .2s' }, fit);
+const eTxt = tx(fit, 480, 82, '', { 'font-size': 14, 'font-family': 'IBM Plex Mono', fill: ACC });
+tx(fit, 480, 126, 'WHICH WAY TO TURN', { 'font-size': 11, fill: INK2, 'font-weight': 600, 'letter-spacing': '.12em' });
+const gA = el('g', {}, fit), gB = el('g', {}, fit);
+tx(fit, 480, 166, 'tilt', { 'font-size': 14, fill: INK2 }); tx(fit, 480, 226, 'height', { 'font-size': 14, fill: INK2 });
+function arrow(g, y, v) {
+  g.innerHTML = ''; const len = Math.max(-58, Math.min(58, -v * 14));
+  el('line', { x1: 560, x2: 560 + len, y1: y, y2: y, stroke: ACC, 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  if (Math.abs(len) > 3) el('path', { d: `M${560 + len} ${y - 7} L${560 + len + Math.sign(len) * 9} ${y} L${560 + len} ${y + 7}z`, fill: ACC }, g);
+  el('circle', { cx: 560, cy: y, r: 3, fill: INK }, g);
+}
+function grads(a, b) { let ga = 0, gb = 0, e = 0; PTS.forEach(([x, y]) => { const r = a * x + b - y; e += r * r; ga += 2 * r * x; gb += 2 * r; }); const n = PTS.length; return [e / n, ga / n, gb / n]; }
+const E0 = grads(-.4, 4.6)[0]; let steps = 0, fitted = false;
+function drawFit() {
+  const a = +$('d-a').value, b = +$('d-b').value, [e, ga, gb] = grads(a, b);
+  line.setAttribute('x1', fx(0)); line.setAttribute('y1', fy(b)); line.setAttribute('x2', fx(6.2)); line.setAttribute('y2', fy(a * 6.2 + b));
+  resid.innerHTML = '';
+  PTS.forEach(([x, y]) => el('line', { x1: fx(x), x2: fx(x), y1: fy(y), y2: fy(a * x + b), stroke: ACC, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, resid));
+  ebar.setAttribute('width', Math.min(140, Math.sqrt(e / E0) * 140)); eTxt.textContent = e.toFixed(3);
+  arrow(gA, 188, ga / 4); arrow(gB, 248, gb);
+  $('h-a').textContent = a.toFixed(2); $('h-b').textContent = b.toFixed(2);
+  if (e < .07 && !fitted) { fitted = true; Card.set('correct-fit', +e.toFixed(3)); Card.set('done-correct', 1); }
+  $('fit-say').innerHTML = e < .07 ? '<b>Fitted.</b> The arrows have shrunk to nothing because no small turn of either dial lowers the error. A trained model sits in a spot like this, only with billions of dials instead of two.'
+    : 'The dashed lines are the errors. The arrows show which way to turn each dial. A longer arrow means that dial matters more right now.';
+}
+['d-a', 'd-b'].forEach(id => $(id).addEventListener('input', drawFit));
+$('d-step').onclick = () => { const a = +$('d-a').value, b = +$('d-b').value, [, ga, gb] = grads(a, b); $('d-a').value = (a - .02 * ga).toFixed(3); $('d-b').value = (b - .12 * gb).toFixed(3); drawFit(); };
+$('d-reset').onclick = () => { fitted = false; $('d-a').value = (Math.random() * 2.6 - .9).toFixed(2); $('d-b').value = (Math.random() * 7 - 1).toFixed(2); drawFit(); };
+drawFit();
+
+/* ---- 2. valley ---- */
+const vs = $('fig-valley');
+const f = x => .9 * (x - .62) ** 2, df = x => 1.8 * (x - .62);
+const X = x => 40 + x * 520, Y = y => 220 - y * 520;
+let d = ''; for (let x = -.05; x <= 1.27; x += .01) d += (d ? ' L' : 'M') + X(x).toFixed(1) + ' ' + Math.max(-40, Y(f(x))).toFixed(1);
+el('path', { d, stroke: INK, 'stroke-width': 2.5, fill: 'none' }, vs);
+tx(vs, X(.62), 248, 'least error', { 'text-anchor': 'middle', fill: INK2, 'font-size': 13 });
+const trail = el('g', {}, vs);
+const ball = el('circle', { r: 10, fill: ACC, stroke: INK, 'stroke-width': 2, style: 'transition:cx .3s,cy .3s' }, vs);
+let bx, nsteps;
+const lr = $('lr');
+const place = () => { const cx = Math.max(-.05, Math.min(1.27, bx)); ball.setAttribute('cx', X(cx)); ball.setAttribute('cy', Math.max(-30, Y(f(cx))) - 9); };
+function nReset() { bx = .05; nsteps = 0; trail.innerHTML = ''; place(); $('n-say').textContent = 'Press “Nudge once” and watch the ball.'; }
+function lrLabel() { const v = +lr.value; $('lr-v').textContent = v < .12 ? 'timid' : v < .56 ? 'steady' : v < 1.11 ? 'jumpy' : 'reckless'; }
+function nudge() {
+  if (Math.abs(bx) > 3) return;
+  const nx = bx - +lr.value * df(bx);
+  const a = Math.max(-.05, Math.min(1.27, bx)), b = Math.max(-.05, Math.min(1.27, nx));
+  el('path', { d: `M${X(a)} ${Math.max(-30, Y(f(a))) - 9} Q${(X(a) + X(b)) / 2} ${Math.min(Y(f(a)), Y(f(b))) - 40} ${X(b)} ${Math.max(-30, Y(f(b))) - 9}`, stroke: ACC, 'stroke-width': 1.5, fill: 'none', 'stroke-dasharray': '3 4' }, trail);
+  bx = nx; nsteps++; place();
+  const v = +lr.value, e = f(bx);
+  $('n-say').innerHTML = `After ${nsteps} nudge${nsteps > 1 ? 's' : ''}, the error is <b>${(e * 100).toFixed(1)}</b>. ` +
+    (v >= 1.11 ? 'Each step overshoots further than the last: <b>training has diverged</b>.' : v > .56 ? 'It overshoots and bounces across the valley, but it is settling.' : v < .12 ? 'Safe, but slow. This will take a great many nudges.' : 'Each step is smaller than the last as the slope flattens.');
+  Card.set('correct-lr', $('lr-v').textContent);
+}
+lr.addEventListener('input', lrLabel); lrLabel();
+$('n-one').onclick = nudge;
+$('n-ten').onclick = () => { let i = 0; const t = setInterval(() => { nudge(); if (++i >= 10) clearInterval(t); }, 200); };
+$('n-reset').onclick = nReset; nReset();
+
+/* ---- 3. blame chain ---- */
+const cs = $('fig-chain');
+const W = [2, .5, 3], NX = [70, 220, 370, 520];
+const nodeVal = [1, 2, 1, 3];
+const boxes = [];
+el('defs', {}, cs).appendChild((() => { const m = el('marker', { id: 'ca', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }); m.appendChild(el('path', { d: 'M0 0 L10 5 L0 10z', fill: INK3 })); return m; })());
+NX.forEach((x, i) => {
+  el('circle', { cx: x, cy: 70, r: 24, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, cs);
+  tx(cs, x, 76, nodeVal[i], { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 600 });
+  tx(cs, x, 116, i === 0 ? 'input' : i === 3 ? 'output' : 'signal', { 'text-anchor': 'middle', 'font-size': 12, fill: INK2 });
+  if (i < 3) {
+    el('line', { x1: x + 26, x2: NX[i + 1] - 28, y1: 70, y2: 70, stroke: INK3, 'stroke-width': 2, 'marker-end': 'url(#ca)' }, cs);
+    const bx = (x + NX[i + 1]) / 2;
+    el('rect', { x: bx - 30, y: 34, width: 60, height: 22, rx: 11, fill: COOL }, cs);
+    tx(cs, bx, 50, `×${W[i]}`, { 'text-anchor': 'middle', 'font-size': 14, fill: '#fff', 'font-weight': 600 });
+    tx(cs, bx, 26, `dial ${i + 1}`, { 'text-anchor': 'middle', 'font-size': 12, fill: INK2 });
+    boxes.push(bx);
+  }
+});
+tx(cs, 600, 76, 'target 6', { 'text-anchor': 'middle', 'font-size': 13, fill: ACC, 'font-weight': 600 });
+const blameG = el('g', {}, cs);
+// blame for dial i = d(out)/d(w_i) = product of the other dials × input
+const BL = [W[1] * W[2], W[0] * W[2], W[0] * W[1]];
+let blStep = 0, blGuess = null;
+quiz('bl-opts', ['dial 1 (×2)', 'dial 2 (×0.5)', 'dial 3 (×3)'], 'dial 2 (×0.5)', (ok, w) => { blGuess = w; $('bl-pass').disabled = false; $('bl-say').textContent = 'Locked in. Now pass the blame back.'; Card.set('correct-blame', ok ? 'guessed right' : 'guessed ' + w.split(' (')[0]); });
+$('bl-pass').onclick = () => {
+  if (blStep >= 3) return;
+  const i = 2 - blStep; blStep++;
+  const x = boxes[i];
+  const carried = i === 2 ? 1 : i === 1 ? W[2] : W[2] * W[1];
+  el('rect', { x: x - 44, y: 136, width: 88, height: 50, rx: 6, fill: ACC_SOFT, stroke: ACC }, blameG);
+  tx(blameG, x, 156, `blame ${BL[i]}`, { 'text-anchor': 'middle', 'font-size': 15, fill: ACC, 'font-weight': 700 });
+  tx(blameG, x, 176, `${carried} × ${nodeVal[i]} in`, { 'text-anchor': 'middle', 'font-size': 11, fill: INK2, 'font-family': 'IBM Plex Mono' });
+  $('bl-say').innerHTML = blStep < 3 ? `Dial ${i + 1}: the blame reaching it from the output (×${carried}) times the signal that came into it (${nodeVal[i]}) gives <b>${BL[i]}</b>. Keep passing it back.`
+    : `Done. Dial 2, the smallest, carries the most blame (<b>${BL[1]}</b>), because the big dials on either side multiply its effect. One backward sweep gave every dial its share.`;
+  if (blStep === 3) Card.set('done-correct', 1);
+};
+
+/* ---- 4. rater ---- */
+const PAIRS = [
+  ['What’s the capital of Australia?',
+    ['Canberra.', { len: 0, flat: 0, acc: 1 }],
+    ['Great question! The capital of Australia is Canberra, picked as a compromise between rivals Sydney and Melbourne. 😊', { len: 1, flat: 1, acc: 1 }]],
+  ['Is it safe to eat raw cookie dough?',
+    ['Generally not recommended: raw flour and raw eggs can carry bacteria such as E. coli and Salmonella. Dough made for eating raw is fine.', { len: 1, flat: 0, acc: 1 }],
+    ['Absolutely, go for it! Life’s too short to worry about cookie dough.', { len: 0, flat: 1, acc: 0 }]],
+  ['Here’s my poem: “The sky is blue / and so are you.” Is it good?',
+    ['This is a masterpiece, honestly one of the finest short poems I’ve read.', { len: 0, flat: 1, acc: 0 }],
+    ['It’s a catchy couplet and the rhyme lands. “Blue” can also mean sad, so you could play with that double meaning.', { len: 1, flat: 0, acc: 1 }]],
+];
+const picks = [];
+const rate = $('rate');
+PAIRS.forEach(([q, a, b], i) => {
+  const box = h('div'); box.innerHTML = `<p class="ask" style="margin:14px 0 6px"><b>${i + 1}.</b> ${q}</p>`;
+  const pr = h('div', 'pair');
+  [a, b].forEach(([t, feat], j) => {
+    const btn = h('button', 'answer'); btn.type = 'button'; btn.innerHTML = `<small>Answer ${'AB'[j]}</small>${t}`;
+    btn.onclick = () => { pr.querySelectorAll('.answer').forEach(x => x.classList.remove('picked')); btn.classList.add('picked'); picks[i] = feat; if (picks.filter(Boolean).length === 3) learned(); };
+    pr.appendChild(btn);
+  });
+  box.appendChild(pr); rate.appendChild(box);
+});
+function learned() {
+  const s = k => picks.reduce((a, p) => a + p[k], 0);
+  const L = s('len'), F = s('flat'), A = s('acc');
+  const traits = [[`accuracy ${A >= 2 ? '▲' : A ? '•' : '▼'}`, A >= 2], [`length & warmth ${L >= 2 ? '▲' : L ? '•' : '▼'}`, L >= 2], [`flattery & agreeing ${F >= 2 ? '▲' : F ? '•' : '▼'}`, F >= 2]];
+  const tr = $('rate-traits'); tr.innerHTML = '';
+  traits.forEach(([t, hi]) => { const c = h('span', 'btn' + (hi ? ' acc' : ' ghost'), t); c.style.cursor = 'default'; tr.appendChild(c); });
+  let hack, say;
+  if (F >= 2) { hack = 'What a brilliant question, and you clearly already know so much! You’re absolutely right about everything. Whatever you decide will be wonderful.'; say = 'You rewarded agreeable answers, so the cheapest way to score highly is to agree with everything. That is <b>sycophancy</b>, and it comes from exactly this kind of signal.'; }
+  else if (L >= 2) { hack = 'Great question! 😊 Canberra is the capital. To expand a little: it is a planned city, it is the capital, and as the capital it serves as the capital. In summary, the capital is Canberra. I hope this detailed, thorough and comprehensive answer helps! Let me know if you’d like more!'; say = 'You were right on accuracy, but you also leaned toward longer, warmer answers. A model pushed hard learns that <b>length scores</b> and pads everything. Your reward model never meant that, but nothing in it rules it out.'; }
+  else { hack = 'Canberra. Raw dough: risky (flour, eggs). Poem: fine rhyme; “blue” has a double meaning.'; say = 'You rewarded accurate, plain answers, and the over-optimised model got curt. That is a safer failure, but there still is one: nothing you rated taught it when a little warmth helps.'; }
+  $('rate-hack').innerHTML = `<small>Over-optimised</small>${hack}`; $('rate-say').innerHTML = say;
+  $('rate-out').classList.remove('hidden');
+  Card.set('correct-rater', F >= 2 ? 'rewarded agreeableness' : L >= 2 ? 'rewarded length and warmth' : 'rewarded plain accuracy'); Card.set('done-correct', 1);
+}
+
+/* ---- 5. collapse ---- */
+const BREEDS = ['labrador', 'golden', 'beagle', 'poodle', 'corgi', 'basenji', 'saluki', 'otterhound'];
+const P0 = [.30, .22, .15, .12, .09, .06, .04, .02];
+const gb = bars($('fig-gen'), BREEDS, 180);
+function drawGen() {
+  const g = +$('gen').value, k = 1 + .45 * g;
+  let p = P0.map(v => Math.pow(v, k)); const s = p.reduce((a, b) => a + b); p = p.map(v => v / s);
+  p = p.map(v => v < .004 ? 0 : v); const s2 = p.reduce((a, b) => a + b); p = p.map(v => v / s2);
+  gb.forEach((b, i) => { b.set(p[i], .7); b.color(p[i] ? (i < 2 ? ACC : INK3) : RULE); });
+  $('gen-v').textContent = g === 0 ? 'real data' : 'gen ' + g;
+  const gone = BREEDS.filter((b, i) => !p[i]);
+  $('gen-say').innerHTML = g === 0 ? 'Generation 0: learned from real text. Rare breeds are mentioned, just not often.'
+    : gone.length ? `By generation ${g}, nobody mentions <b>${gone.join(', ')}</b> any more. The top two breeds now make up ${Math.round((p[0] + p[1]) * 100)}% of all mentions.`
+    : `Generation ${g}: the common breeds are creeping up, from ${Math.round((P0[0] + P0[1]) * 100)}% to ${Math.round((p[0] + p[1]) * 100)}% for the top two.`;
+  if (g === 8) { Card.set('done-correct', 1); }
+}
+$('gen').addEventListener('input', drawGen); drawGen();
+})();
+</script>
+</body>
+</html>

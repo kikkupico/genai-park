@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Guess · You Are the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="guess">
+
+<header class="page wrap">
+  <div class="top"><div class="num">01</div><div><p class="eyebrow">Move one</p><h1>Guess</h1></div></div>
+  <p class="claim">If you can predict what comes next, you can write.</p>
+  <div class="role">On this page you are <b>the next-word predictor</b>, then <b>the dice</b>, then <b>the denoiser</b>.</div>
+</header>
+
+<!-- 1 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">1 / 5</p>
+    <h2>Read like a model</h2>
+    <div class="try">
+      <span class="try-label you">You are the model</span>
+      <h3>Predict a line in a language you have never seen</h3>
+      <p class="ask">A model never sees words. It sees token numbers, and nobody tells it what they mean. So here you get the same: each shape is one token. Below is <b>everything you have ever read</b>, fourteen short lines. Click a token to see where it appears and what came after it.</p>
+      <div id="corpus1"></div>
+      <p class="ask" style="margin-top:22px">Now a line you haven't read. Predict it one token at a time by tapping a token below. Wrong guesses are crossed off. The number under each token shows how many tries it took you.</p>
+      <div class="ttape" id="tape" aria-live="polite"></div>
+      <div class="tokkeys" id="keys"></div>
+      <div class="row"><button class="btn ghost" id="g-skip">Reveal this token</button><button class="btn ghost" id="g-reset">Start again</button></div>
+      <div id="g-result" class="hidden">
+        <div class="hist" id="hist"></div><p class="feedback" id="g-say"></p>
+        <div class="row"><button class="btn acc decode-btn" type="button">Decode the tokens</button></div>
+        <p class="feedback decoded-only">This is what you were reading. The line you predicted was <b>“the dog drank a cup of milk.”</b> You did it without knowing a single word. All of it came from the fourteen lines. Decoding works for every token on this page; switch back before the next exercise to keep yourself honest.</p>
+      </div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You had no idea what any token meant, and you probably still did far better than chance. There are 18 tokens to choose from, so blind guessing averages about 9.5 tries each. But some tokens nearly always start a line, some are always followed by the same one, and once a familiar run began the rest was almost forced. You weren't understanding the line. You were tracking what tends to follow what.</p>
+        <p>That is a language model's whole situation. It is never handed meaning, only token numbers, and it is scored on how well it predicts the next one. Claude Shannon ran this game in 1951 with people reading English and measured roughly one bit of news per letter. His players brought a lifetime of reading with them. A model starts with nothing and has to build that lifetime from text: billions of lines instead of your fourteen.</p>
+        <p>The score is its <em>surprise</em> at what actually came next. You felt surprise as tries. A model feels it as probability.</p>
+      </div>
+      <div>
+        <div class="aside"><b>Why not English?</b>Because you already know it. Guessing English letters, you'd be using years of reading the model doesn't have. With tokens, whatever you know here you learned on this page, which is the model's position exactly.</div>
+        <div class="aside"><b>The machine version</b>A language model does this for every token of its training text, billions of times. At each position it is shown the true next token and penalised for how surprised it was. That is the entire pretraining objective.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">2 / 5</p>
+    <h2>A model never gives one answer</h2>
+    <div class="try">
+      <span class="try-label you">You are the model</span>
+      <h3>Spread 100 chips over the next token</h3>
+      <p class="ask">The line so far ends <span id="bet-ctx"></span> ___. A model doesn't name one token. It hands back a probability for every token. Do the same: share 100 chips among the options. Your only evidence is the fourteen lines, repeated below. <b>Anything else</b> covers every token that never came next there. Then see what actually followed in 20 new lines, and get scored the way a model is.</p>
+      <details class="corpus-fold"><summary>Your fourteen lines</summary><div id="corpus2"></div></details>
+      <div class="bets" id="bets"></div>
+      <div class="row"><span class="mono" id="chips-left"></span><button class="btn acc" id="bet-go">Reveal the 20 new lines</button><button class="btn ghost" id="bet-reset">Reset chips</button></div>
+      <div id="bet-out" class="hidden">
+        <svg id="fig-bet" viewBox="0 0 640 210" role="img" aria-label="Your bets compared with what actually happened"></svg>
+        <p class="feedback" id="bet-say"></p>
+      </div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You produced a <em>probability distribution</em>, which is the actual output of every language model. You were then scored with the training loss, average surprise, measured in bits: −log₂ of the share you gave to whatever really happened. A word you backed with half your chips costs 1 bit when it turns up. A word you backed with 1 chip costs about 6.6 bits.</p>
+        <p>Two lessons come out of this score, and models learn both. First, the best possible bet copies the true frequencies. Your fourteen lines were your only estimate of them, and copying their counts is exactly what training pushes a model towards. Second, <b>never bet zero</b>. Your data never showed anything else coming next, so zero on “anything else” looked reasonable. But fourteen lines aren't the world, and a single zero on something that then happens means infinite surprise. That is why models keep a sliver of probability on almost everything.</p>
+      </div>
+      <div><div class="aside"><b>Why bits?</b>Surprise in bits is also the cost of writing the outcome down in the best possible code. A model with low surprise is a good compressor. Predicting text and compressing text turn out to be the same skill.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">3 / 5</p>
+    <h2>Turn guessing into writing</h2>
+    <div class="try">
+      <span class="try-label you">You are the dice</span>
+      <h3>Pick the next word with the temperature dial</h3>
+      <p class="ask">To write, someone has to choose one word from the spread. You are that chooser. The model's guesses for <b>“The early bird catches the ___”</b> are below. Set your temperature, then roll ten times.</p>
+      <div class="row"><span>cautious</span><input type="range" id="temp" min="0.1" max="2.5" step="0.05" value="1" aria-label="Temperature"><span>adventurous</span><span class="val" id="temp-v"></span></div>
+      <svg id="fig-temp" viewBox="0 0 640 220" role="img" aria-label="Probabilities of next words, reshaped by temperature"></svg>
+      <div class="row"><button class="btn" id="roll">Roll ten times</button><span class="mono" id="rolls" style="color:var(--ink2)"></span></div>
+      <p class="feedback" id="temp-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You turned a predictor into a writer. Pick a word, add it to the text, guess again from the longer text, and repeat. Every chatbot reply, every generated paragraph, is this loop run a word at a time.</p>
+        <p>Temperature divides the model's raw scores before they become probabilities: <span class="mono">p ∝ exp(score / T)</span>. A low temperature sharpens the spread so the favourite nearly always wins. That's good for facts and code, but stories come out the same every time. A high temperature flattens it so long shots get a chance, and over a long text those odd picks add up to nonsense.</p>
+      </div>
+      <div><div class="aside"><b>Same model, different writer</b>Temperature changes nothing the model knows. It only changes how you, the dice, read its guesses. Much of the “personality” of a deployed model comes from this one setting.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">4 / 5</p>
+    <h2>Be Shannon's counting machine</h2>
+    <div class="try">
+      <span class="try-label you">You are the model, as it was in 1948</span>
+      <h3>Write a line seeing only the last token</h3>
+      <p class="ask">You've read the same fourteen lines, and all you remember is which token followed which, and how often. Write a new line. Each step, choose from the tokens that followed your last one. You can't see anything earlier, because the 1948 machine couldn't either.</p>
+      <p class="sent" id="bi-sent"></p>
+      <div class="row" id="bi-opts"></div>
+      <div class="row"><button class="btn ghost" id="bi-reset">Start a new line</button><button class="btn ghost" id="bi-book">Show the fourteen lines</button><button class="btn ghost decode-btn" type="button">Decode the tokens</button></div>
+      <div class="hidden" id="bi-corpus"></div>
+      <p class="feedback" id="bi-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Every step you took was legal, because each token really did follow the one before it somewhere in your fourteen lines. You couldn't tell whether the whole line made sense, and neither could the machine. Decode it and you may find a fish drinking a cup of milk, or a cat sitting in a cup. Shannon generated text this way in 1948, from counts of word pairs, and got output that read like English for a few words and then drifted.</p>
+        <p>You can see the fix: remember more than one token. But a table of every three-token, four-token or ten-token context runs out of examples fast. Most long contexts never appear twice. Seeing further without that blow-up is what the next move, <a href="look.html">Look</a>, is about.</p>
+      </div>
+      <div><div class="aside"><b>Counting vs. learning</b>Counting models ruled speech recognition and translation until the 2000s. Their limit is that every context is a separate row of the table. “The cat sat” teaches them nothing about “the kitten sat”. Move 03, <a href="place.html">Place</a>, is the fix.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">5 / 5</p>
+    <h2>Guessing pictures: work back from noise</h2>
+    <div class="try">
+      <span class="try-label you">You are the denoiser</span>
+      <h3>What is under the noise?</h3>
+      <p class="ask">A small picture is buried in noise. Name it as early as you can, then lower the noise to check.</p>
+      <div style="display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:24px;align-items:center" id="dn-grid">
+        <svg id="fig-noise" viewBox="0 0 120 120" role="img" aria-label="A noisy picture" style="border-radius:4px;background:#fff"></svg>
+        <div>
+          <div class="row"><span>noise</span><input type="range" id="noise" min="0" max="1" step="0.01" value="1" aria-label="Noise level"><span class="val" id="noise-v"></span></div>
+          <p class="ask" style="margin:6px 0">My guess:</p>
+          <div class="row" id="dn-opts"></div>
+          <div class="row"><button class="btn ghost" id="dn-new">Another picture</button></div>
+          <p class="feedback" id="dn-say"></p>
+        </div>
+      </div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>At full noise you could only guess blindly. As the noise came down there was a point where the shape appeared, and you could have filled in the rest yourself. A diffusion model is trained to do exactly this at every noise level. It is shown a noisy image and asked to <em>guess the noise</em> that was added, scored by how far off it was.</p>
+        <p>To generate, run it backwards. Start from pure static, ask the model what noise it sees, remove a little of it, and ask again. After a few dozen to a thousand small guesses, a picture that was never in the training set settles out. It is the same move as writing a sentence, applied to pixels: guess, commit a little, guess again.</p>
+      </div>
+      <div class="evidence">
+        <p class="label">The papers that turned this dial</p>
+        <ol>
+          <li><b>1948</b><div><cite>A Mathematical Theory of Communication</cite><span>Mock English generated from counts of which letter or word follows which.</span></div></li>
+          <li><b>1951</b><div><cite>Prediction and Entropy of Printed English</cite><span>The guessing game in part 1, played with people reading English.</span></div></li>
+          <li><b>1989</b><div><cite>A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition</cite><span>Guess a hidden state, then guess what that state will produce.</span></div></li>
+          <li><b>2014</b><div><cite>Generative Adversarial Nets</cite><span>Guess a whole image at once, with a critic network as the judge.</span></div></li>
+          <li><b>2018</b><div><cite>Improving Language Understanding by Generative Pre-Training</cite><span>Next-word guessing on raw text makes a general-purpose model.</span></div></li>
+          <li><b>2020</b><div><cite>Denoising Diffusion Probabilistic Models</cite><span>Guess the noise, remove a little, repeat.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <p class="rule"><small>Rule of thumb</small>Generating is predicting, run forwards. Anything that predicts well can be made to produce.</p>
+  </div>
+</section>
+
+<div id="pager"></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+/* ---- the fourteen lines: everything the reader has ever read ---- */
+const CORPUS = [
+  'the cat sat on the mat .', 'the dog sat on the mat .', 'the cat ate the fish .', 'the dog ate a fish .',
+  'the fish swam in the pond .', 'the dog swam in the pond .', 'the cat drank a cup of milk .', 'the dog drank a cup of water .',
+  'a cat drank a cup of milk .', 'the cat sat in a cup .', 'a dog drank a cup of milk .', 'the cat drank a cup of water .',
+  'the cat sat on a dog .', 'a fish drank the pond .',
+];
+const LEX = makeLex(['the', 'cat', 'dog', 'sat', 'ate', 'a', 'fish', 'cup', 'of', 'milk', 'water', '.', 'on', 'mat', 'swam', 'in', 'pond', 'drank', 'tea'], 11);
+const VOCAB = [...new Set(CORPUS.join(' ').split(' '))];
+corpusView($('corpus1'), CORPUS, LEX);
+
+/* ---- 1. token game ---- */
+const LINE = 'the dog drank a cup of milk .'.split(' ');
+const tape = $('tape'), keys = $('keys');
+let pos, tries, used, counts;
+const cells = LINE.map(() => { const d = h('div', 'tslot'); d.append(h('div', 'box'), h('div', 'n')); tape.appendChild(d); return d; });
+const keyBtns = {};
+VOCAB.slice().sort((x, y) => LEX[x].id - LEX[y].id).forEach(w => {
+  const b = h('button'); b.type = 'button'; b.setAttribute('aria-label', 'token ' + LEX[w].id);
+  b.appendChild(tok(LEX, w, { id: 1 })); b.addEventListener('click', () => guess(w)); keys.appendChild(b); keyBtns[w] = b;
+});
+const clearKeys = () => Object.values(keyBtns).forEach(b => b.classList.remove('used'));
+const mark = () => cells.forEach((c, i) => c.classList.toggle('cur', i === pos));
+function resetGame() {
+  pos = 0; tries = 0; used = new Set(); counts = [];
+  cells.forEach(c => { c.querySelector('.box').innerHTML = ''; c.querySelector('.n').textContent = ''; });
+  clearKeys(); $('g-result').classList.add('hidden'); mark();
+}
+function settle(n) {
+  const c = cells[pos];
+  c.querySelector('.box').appendChild(tok(LEX, LINE[pos]));
+  c.querySelector('.n').textContent = n;
+  counts.push(n); pos++; tries = 0; used = new Set(); clearKeys(); mark();
+  if (pos >= LINE.length) finish();
+}
+function guess(w) {
+  if (pos >= LINE.length || used.has(w)) return;
+  tries++; used.add(w);
+  if (w === LINE[pos]) settle(tries); else keyBtns[w].classList.add('used');
+}
+function finish() {
+  const bins = [0, 0, 0, 0];
+  counts.forEach(n => bins[n === 1 ? 0 : n === 2 ? 1 : n <= 5 ? 2 : 3]++);
+  const hist = $('hist'); hist.innerHTML = ''; const mx = Math.max(...bins);
+  ['1st try', '2nd try', '3–5 tries', '6+ tries'].forEach((lab, i) => {
+    const d = h('div'); const bar = h('i'); bar.style.height = (bins[i] / mx * 90 + 2) + 'px';
+    d.append(bar, document.createTextNode(`${lab} · ${bins[i]}`)); hist.appendChild(d);
+  });
+  const avg = counts.reduce((x, y) => x + y, 0) / counts.length, blind = (VOCAB.length + 1) / 2;
+  $('g-say').innerHTML = `You got <b>${bins[0]} of ${counts.length}</b> tokens on the first try and averaged <b>${avg.toFixed(1)}</b> tries per token. Blind guessing among ${VOCAB.length} tokens would average <b>${blind.toFixed(1)}</b>. ` +
+    (avg < blind / 2 ? 'Everything that closed the gap came from the fourteen lines.' : 'Try again using the fourteen lines: click the last token you placed and see what followed it.');
+  $('g-result').classList.remove('hidden');
+  Card.set('guess-first', Math.round(bins[0] / counts.length * 100)); Card.set('guess-tries', +avg.toFixed(2)); Card.set('done-guess', 1);
+}
+$('g-skip').addEventListener('click', () => { if (pos < LINE.length) settle(Math.max(tries + 1, 10)); });
+$('g-reset').addEventListener('click', resetGame);
+resetGame();
+
+/* ---- 2. betting ---- */
+corpusView($('corpus2'), CORPUS, LEX);
+['drank', 'a', 'cup', 'of'].forEach(w => { $('bet-ctx').append(tok(LEX, w), ' '); });
+const OPTS = ['milk', 'water', null];          // null = anything else
+const TRUTH = [11, 7, 2];                      // what followed in 20 new lines; "anything else" was tea, twice
+let chips = [34, 33, 33];
+const betsEl = $('bets'), fills = [], nums = [];
+OPTS.forEach((o, i) => {
+  const r = h('div', 'bet');
+  const lab = h('span'); if (o) lab.appendChild(tok(LEX, o)); else lab.textContent = 'anything else'; r.append(lab);
+  const tr = h('div', 'track'); const f = h('div', 'fill'); tr.appendChild(f); fills.push(f);
+  tr.style.cursor = 'pointer';
+  tr.addEventListener('click', ev => { const rect = tr.getBoundingClientRect(); setChip(i, Math.round((ev.clientX - rect.left) / rect.width * 100 / 5) * 5); });
+  const ctl = h('div', 'ctl');
+  const n = h('span', 'mono', ''); nums.push(n);
+  const minus = h('button', '', '−'), plus = h('button', '', '+');
+  const nm = o ? 'token ' + LEX[o].id : 'anything else';
+  minus.setAttribute('aria-label', 'fewer chips on ' + nm); plus.setAttribute('aria-label', 'more chips on ' + nm);
+  minus.onclick = () => setChip(i, chips[i] - 1); plus.onclick = () => setChip(i, chips[i] + 1);
+  ctl.append(minus, n, plus);
+  r.append(tr, ctl); betsEl.appendChild(r);
+});
+function setChip(i, v) {
+  const others = chips.reduce((a, b) => a + b, 0) - chips[i];
+  chips[i] = Math.max(0, Math.min(100 - others, v)); drawBets();
+}
+function drawBets() {
+  chips.forEach((c, i) => { fills[i].style.width = c + '%'; nums[i].textContent = c; });
+  const left = 100 - chips.reduce((a, b) => a + b, 0);
+  $('chips-left').textContent = left ? `${left} chips left to place` : 'All 100 chips placed';
+  $('bet-go').disabled = left !== 0;
+}
+$('bet-reset').onclick = () => { chips = [34, 33, 33]; drawBets(); $('bet-out').classList.add('hidden'); };
+drawBets();
+$('bet-go').onclick = () => {
+  const s = $('fig-bet'); s.innerHTML = '';
+  const total = 20, W = 640, base = 170, slot = (W - 40) / OPTS.length;
+  el('line', { x1: 10, x2: W - 10, y1: base, y2: base, stroke: INK, 'stroke-width': 1.5 }, s);
+  OPTS.forEach((o, i) => {
+    const x = 20 + i * slot + slot / 2;
+    const hy = chips[i] / 100 * 140, ht = TRUTH[i] / total * 140;
+    el('rect', { x: x - 30, y: base - hy, width: 28, height: Math.max(1, hy), fill: ACC, rx: 2 }, s);
+    el('rect', { x: x + 2, y: base - ht, width: 28, height: Math.max(1, ht), fill: COOL, rx: 2 }, s);
+    if (o) tokSvg(s, LEX, o, x, base + 20); else tx(s, x, base + 24, 'anything else', { 'text-anchor': 'middle', 'font-size': 15 });
+  });
+  el('rect', { x: 430, y: 12, width: 12, height: 12, fill: ACC }, s); tx(s, 448, 23, 'your chips', { 'font-size': 13, fill: INK2 });
+  el('rect', { x: 530, y: 12, width: 12, height: 12, fill: COOL }, s); tx(s, 548, 23, 'what happened', { 'font-size': 13, fill: INK2 });
+  let bits = 0, inf = false;
+  TRUTH.forEach((t, i) => { if (!t) return; if (!chips[i]) inf = true; else bits += t / total * -log2(chips[i] / 100); });
+  let best = 0; TRUTH.forEach(t => { if (t) best += t / total * -log2(t / total); });
+  const say = $('bet-say'); say.innerHTML = '';
+  const teaNote = () => { const sp = h('span'); sp.append('“Anything else” turned out to be a token you had never seen at all: ', tok(LEX, 'tea'), ', twice in 20 lines. '); return sp; };
+  if (inf) {
+    const zero = OPTS.map((o, i) => !chips[i] ? i : -1).filter(i => i >= 0);
+    say.append(teaNote());
+    say.insertAdjacentHTML('beforeend', `Your average surprise is <b>infinite</b>. ${zero.includes(2) ? 'Your fourteen lines gave you no reason to expect it, and you bet zero.' : 'You bet zero on something that happened.'} One zero on something real wipes out every other good bet, which is why models never quite bet zero.`);
+  } else {
+    say.innerHTML = `Your average surprise: <b>${bits.toFixed(2)} bits</b> per guess. The best possible score here, if you had matched the true frequencies exactly, is <b>${best.toFixed(2)} bits</b>. ${bits - best < .15 ? 'You were almost exactly calibrated.' : 'The gap is what training would close, nudging your chips toward the blue bars.'} `;
+    say.appendChild(teaNote());
+  }
+  Card.set('guess-bits', inf ? 'infinite' : +bits.toFixed(2));
+  $('bet-out').classList.remove('hidden');
+};
+
+/* ---- 3. temperature ---- */
+const TW = [['worm', 3.4], ['train', 1.6], ['bus', 1.1], ['eye', .9], ['light', .7], ['cold', .2], ['piano', -1.8]];
+const tb = bars($('fig-temp'), TW.map(t => t[0]), 180);
+let P = [];
+function drawT() {
+  const T = +$('temp').value, e = TW.map(([, z]) => Math.exp(z / T)), s = e.reduce((a, b) => a + b);
+  P = e.map(v => v / s); tb.forEach((b, i) => b.set(P[i], 1));
+  $('temp-v').textContent = 'T = ' + T.toFixed(2);
+  const piano = Math.round(1 / P[6]);
+  $('temp-say').innerHTML = T < .45 ? `Cautious: <b>worm</b> wins ${Math.round(P[0] * 100)}% of the time. That's safe and correct, but if you ask for a story you get the same story every time.`
+    : T < 1.4 ? `Balanced: usually <b>worm</b>, sometimes a sensible alternative. “piano” turns up about once in ${piano.toLocaleString()} rolls.`
+    : `Adventurous: the long shots catch up. “piano” now turns up about once in ${piano} rolls.`;
+}
+$('temp').addEventListener('input', () => { drawT(); $('rolls').textContent = ''; }); drawT();
+$('roll').onclick = () => {
+  const out = [];
+  for (let k = 0; k < 10; k++) { let r = Math.random(), i = 0; while (i < P.length - 1 && (r -= P[i]) > 0) i++; out.push(TW[i][0]); }
+  $('rolls').textContent = out.join(' · ');
+  Card.set('guess-temp', +$('temp').value);
+};
+
+/* ---- 4. bigram writer ---- */
+const next = {};
+CORPUS.forEach(l => { const t = l.split(' '); for (let i = 0; i < t.length - 1; i++) { (next[t[i]] ||= {}); next[t[i]][t[i + 1]] = (next[t[i]][t[i + 1]] || 0) + 1; } });
+corpusView($('bi-corpus'), CORPUS, LEX);
+$('bi-book').onclick = () => $('bi-corpus').classList.toggle('hidden');
+let biWords = [];
+function biDraw() {
+  const s = $('bi-sent'); s.innerHTML = '';
+  biWords.forEach((w, i) => s.appendChild(tok(LEX, w, { cls: i === biWords.length - 1 ? 'in' : '' })));
+  const o = $('bi-opts'); o.innerHTML = '';
+  const last = biWords[biWords.length - 1];
+  if (last === '.' || biWords.length > 16) {
+    $('bi-say').innerHTML = 'Every pair of neighbours in your line is real. Does the whole line make sense? You can’t tell, and neither could the machine. Decode it to find out.';
+    Card.set('guess-sentence', biWords.join(' ').replace(' .', '.')); return;
+  }
+  $('bi-say').textContent = 'You can only see the outlined token. The options are the tokens that followed it in your fourteen lines, with how often.';
+  Object.entries(next[last]).sort((a, b) => b[1] - a[1]).forEach(([w, c]) => {
+    const b = h('button', 'btn'); b.type = 'button'; b.append(tok(LEX, w), ` ×${c}`);
+    b.onclick = () => { biWords.push(w); biDraw(); }; o.appendChild(b);
+  });
+}
+$('bi-reset').onclick = () => { biWords = ['the']; biDraw(); };
+biWords = ['the']; biDraw();
+
+/* ---- 5. denoiser ---- */
+const ICONS = {
+  heart: ['..........', '.##....##.', '####..####', '##########', '##########', '.########.', '..######..', '...####...', '....##....', '..........'],
+  house: ['....##....', '...####...', '..######..', '.########.', '##########', '.##....##.', '.##.##.##.', '.##.##.##.', '.##.##.##.', '.########.'],
+  tree: ['....##....', '...####...', '..######..', '.########.', '..######..', '.########.', '##########', '....##....', '....##....', '...####...'],
+  moon: ['...####...', '..####....', '.####.....', '####......', '####......', '####......', '####......', '.####.....', '..####....', '...####...'],
+};
+const names = Object.keys(ICONS); let pic = names[0], seed = 7, guessed = null;
+const ns = $('fig-noise'), px = [];
+for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) px.push(el('rect', { x: x * 12, y: y * 12, width: 12, height: 12 }, ns));
+let NOISE = [];
+function newPic() {
+  const r = rng(seed++); pic = names[Math.floor(r() * names.length)]; guessed = null;
+  NOISE = px.map(() => gauss(r));
+  $('noise').value = 1; drawNoise();
+  $('dn-opts').querySelectorAll('.btn').forEach(b => b.classList.remove('right', 'wrong'));
+  $('dn-say').textContent = '';
+}
+function drawNoise() {
+  const a = +$('noise').value, rows = ICONS[pic];
+  px.forEach((r, i) => {
+    const clean = rows[Math.floor(i / 10)][i % 10] === '#' ? 1 : 0;
+    const v = Math.sqrt(1 - a * a) * (clean * 2 - 1) * .9 + a * NOISE[i] * .9; // like diffusion's mixing
+    const g = Math.max(0, Math.min(1, .5 - v * .5));
+    r.setAttribute('fill', `rgb(${Math.round(29 + g * 226)},${Math.round(28 + g * 226)},${Math.round(26 + g * 225)})`);
+  });
+  $('noise-v').textContent = Math.round(a * 100) + '%';
+}
+$('noise').addEventListener('input', drawNoise);
+quiz('dn-opts', names, null, (ok, w) => {
+  const right = w === pic, lvl = Math.round(+$('noise').value * 100);
+  $('dn-opts').querySelectorAll('.btn').forEach(b => { b.classList.remove('right', 'wrong'); if (b.textContent === w) b.classList.add(right ? 'right' : 'wrong'); });
+  if (right && guessed === null) { guessed = lvl; Card.set('guess-noise', lvl); Card.set('done-guess', 1); }
+  $('dn-say').innerHTML = right ? `Yes, a <b>${pic}</b>. You saw it through <b>${lvl}%</b> noise. ${lvl > 60 ? 'That is very early. Your prior for simple shapes is strong.' : 'Slide the noise back up and watch how quickly it disappears.'}`
+    : `Not a ${w}. Lower the noise a little and look again.`;
+});
+$('dn-new').onclick = newPic;
+newPic();
+})();
+</script>
+</body>
+</html>

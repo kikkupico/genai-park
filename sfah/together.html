@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All together · You Are the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="together">
+
+<header class="page wrap">
+  <div class="top"><div class="num" style="font-size:110px;line-height:1;padding-bottom:18px">∑</div><div><p class="eyebrow">All five moves</p><h1>All together</h1></div></div>
+  <p class="claim">A modern chat assistant is these five moves, stacked. You have now played every one of them.</p>
+</header>
+
+<!-- model card -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">Your model card</p>
+    <h2>The model you were</h2>
+    <p class="text" style="color:var(--ink2)">Real models ship with a “model card”: a spec sheet listing what they were trained on, how they score, and where they go wrong. This is yours, built from what you did on the other pages. It lives only in this browser.</p>
+    <div class="after">
+      <div class="mcard" id="mcard"></div>
+      <div>
+        <div class="aside"><b>Reading your card</b>Each line is something models are measured on. Surprise is the training loss. Memory is how earlier models carried context. The rater line is the kind of bias that ends up in a tuned assistant. Fast answers are why thinking at answer time pays off.</div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="wipe">Wipe my card</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- stepper -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">One answer, five moves</p>
+    <h2>Follow a question through an assistant</h2>
+    <p class="text" style="color:var(--ink2)">Someone asks: <b>“Is it safe to eat raw cookie dough?”</b> Step through what has to have happened, from long before the question to the last word of the reply.</p>
+    <div class="steps">
+      <ol id="step-list"></ol>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ELIZA -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">The control experiment</p>
+    <h2>Now be the model with none of the moves</h2>
+    <div class="try">
+      <span class="try-label">You are ELIZA, 1966</span>
+      <h3>Reply using only your rule card</h3>
+      <p class="ask">You can't guess, look, place, learn or grow. You have three rules and must use the first one that matches. Choose the rule that applies to each message.</p>
+      <div class="aside" style="margin-bottom:14px"><b>Your rule card</b>
+        1. If the message mentions <i>mother</i> or <i>father</i>, reply: “Tell me more about your family.”<br>
+        2. If it starts with <i>I am X</i>, reply: “How long have you been X?”<br>
+        3. Otherwise, reply: “Please go on.”</div>
+      <div id="eliza"></div>
+      <p class="feedback" id="eliza-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>ELIZA was a famous 1966 program that played a therapist with a stack of rules like these. People really did confide in it, because rules produce fluent-seeming replies as long as the conversation stays on the card. The last message left the card, and the rules produced nonsense with complete confidence.</p>
+        <p>Every move you played on the other pages is a way of not needing the card. Guessing replaces hand-written replies. Looking replaces keyword matching. Placing lets <em>cookie dough</em> sit near <em>raw eggs</em> and <em>food safety</em>. Correcting writes the rules from examples. Growing does all of it at a scale no rule-writer could manage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ledger -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">The whole field on one page</p>
+    <h2>Every landmark, by the move it changed</h2>
+    <p class="text" style="color:var(--ink2)">A filled dot marks the move a paper changed most. A ring marks any other move it touched. Read down a column to follow one idea through the decades, or across a row to see what a paper contributed. ELIZA's row is empty.</p>
+    <div class="grid-wrap"><table class="ledger" id="ledger"></table></div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="wrap">
+    <p class="eyebrow">Compressed</p>
+    <p class="sentence"><b>Guess</b><sup>01</sup> the next piece from everything you can <b>see</b><sup>02</sup>, using a <b>map</b><sup>03</sup> of what is like what, both built up by <b>correction</b><sup>04</sup>, then <b>grow</b><sup>05</sup> all of it.</p>
+    <p class="text" style="margin-top:24px;color:var(--ink2)">You have done each part of that sentence yourself. The next time you read a paper, ask which of the five it changed. Usually it is one, sometimes two, and the rest of the paper is detail.</p>
+  </div>
+</section>
+
+<div id="pager"></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+/* ---- model card ---- */
+function card() {
+  const c = Card.all(), v = (k, f) => c[k] == null ? null : (f ? f(c[k]) : c[k]);
+  const rows = [
+    ['Guess', 'Tokens right first try', v('guess-first', x => x + '%'), 'guess.html'],
+    ['Guess', 'Average tries per token', v('guess-tries'), 'guess.html'],
+    ['Guess', 'Surprise on your bets (bits)', v('guess-bits'), 'guess.html'],
+    ['Guess', 'Sampling temperature you chose', v('guess-temp', x => 'T = ' + x), 'guess.html'],
+    ['Guess', 'Saw the picture through', v('guess-noise', x => x + '% noise'), 'guess.html'],
+    ['Look', 'Three-slot memory ended with', v('look-memory'), 'look.html'],
+    ['Look', 'Kept the clue (“violin”)', v('look-kept'), 'look.html'],
+    ['Look', 'Learned the rule from 3 examples', v('look-fewshot'), 'look.html'],
+    ['Place', 'Placed the new token (“wug”) among', v('place-wug'), 'place.html'],
+    ['Place', 'Retrieval', v('place-retrieve'), 'place.html'],
+    ['Correct', 'Step size you tried last', v('correct-lr'), 'correct.html'],
+    ['Correct', 'Blame guess', v('correct-blame'), 'correct.html'],
+    ['Correct', 'As a rater, you', v('correct-rater'), 'correct.html'],
+    ['Grow', 'Predicting model 5', v('grow-predict'), 'grow.html'],
+    ['Grow', 'Your budget split', v('grow-split'), 'grow.html'],
+    ['Grow', 'Fast answer', v('grow-fast'), 'grow.html'],
+  ];
+  const filled = rows.filter(r => r[2] != null).length;
+  const m = $('mcard');
+  m.innerHTML = `<h3>Model card: you</h3><p class="sub">${filled ? `${filled} of ${rows.length} measurements recorded.` : 'No measurements yet. Play the five moves and come back.'}</p>`;
+  const dl = h('dl');
+  rows.forEach(([mv, name, val, href]) => {
+    const dt = h('dt'); dt.innerHTML = `<small>${mv}</small>${name}`;
+    const dd = h('dd');
+    if (val == null) { dd.innerHTML = `<a href="${href}" class="empty">not played</a>`; } else dd.textContent = val;
+    dl.append(dt, dd);
+  });
+  m.appendChild(dl);
+  if (c['guess-sentence']) { const p = h('p', 'sub'); p.style.margin = '16px 0 0'; p.innerHTML = `Line you wrote as a 1948 counting machine, decoded: <i style="color:var(--bg)">“${c['guess-sentence'].replace(/[<>&]/g, '')}”</i>`; m.appendChild(p); }
+}
+card();
+$('wipe').onclick = () => { Card.clear(); card(); };
+
+/* ---- stepper ---- */
+const c = Card.all();
+const STAGES = [
+  ['Read a large part of the internet', ['guess', 'grow'],
+   'Long before your question, a transformer was trained to guess the next token across trillions of words. That is the token game from move 01, run on an enormous scale, sized by the balance rule from move 05.',
+   c['guess-first'] != null ? `You did this by hand: <b>${c['guess-first']}%</b> of tokens right first try, in a language you didn’t know.` : 'You can do this by hand in <a href="guess.html">move 01</a>.'],
+  ['Build a map of meaning along the way', ['place', 'correct'],
+   'Nobody designed the embeddings. Backprop nudged them until the guesses got better, and along the way “cookie dough” ended up near “raw eggs”, “flour” and “food safety”.',
+   c['place-wug'] ? `You placed a token you knew nothing about among the <b>${c['place-wug']}</b>, from three lines of its company.` : 'Try placing a token you know nothing about in <a href="place.html">move 03</a>.'],
+  ['Get tuned by human preferences', ['correct'],
+   'Raters compared pairs of answers. A reward model learned their taste, and the assistant was nudged toward it, kept on a leash so it wouldn’t drift into flattery or padding.',
+   c['correct-rater'] ? `As a rater, you <b>${c['correct-rater']}</b>.` : 'Be the rater in <a href="correct.html">move 04</a>.'],
+  ['Read the question, and look things up', ['look', 'place'],
+   'The question arrives as context. A retriever may fetch the nearest passages, perhaps a food-safety page, and put them in view. Attention lets every word of the reply look back at “raw” and “dough”.',
+   c['look-fewshot'] ? 'You learned a task from three examples in context, without changing yourself.' : 'Learn a task from context in <a href="look.html">move 02</a>.'],
+  ['Think before answering', ['grow', 'look'],
+   'A reasoning model may write out working first, e.g. “raw flour risk; raw egg risk; dough sold for eating raw is heat-treated”, spending more compute on this question before committing to an answer.',
+   c['grow-fast'] ? `In four seconds, you ${c['grow-fast']}.` : 'Feel the difference in <a href="grow.html">move 05</a>.'],
+  ['Write the reply, one word at a time', ['guess'],
+   'Each word is a guess from a probability spread, picked by the dice at a modest temperature, added to the context, then the next guess. “Generally… not… recommended…”',
+   c['guess-temp'] != null ? `You rolled the dice at <b>T = ${c['guess-temp']}</b>.` : 'Be the dice in <a href="guess.html">move 01</a>.'],
+];
+const list = $('step-list'), stage = $('stage'); let cur = 0;
+STAGES.forEach(([t], i) => { const li = h('li'); const b = h('button', '', `${i + 1}. ${t}`); b.type = 'button'; b.onclick = () => show(i); li.appendChild(b); list.appendChild(li); });
+function show(i) {
+  cur = i; const [t, mv, body, you] = STAGES[i];
+  list.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === i));
+  stage.innerHTML = `<div class="tags">${mv.map(m => `<a class="tag" href="${m}.html">${String(MOVE_IDS.indexOf(m) + 1).padStart(2, '0')} ${MOVES[MOVE_IDS.indexOf(m)]}</a>`).join('')}</div><h3>${t}</h3><p style="font-size:18px">${body}</p><div class="you-did">${you}</div>
+    <div class="row" style="margin-top:16px">${i ? '<button class="btn ghost" id="st-prev">← Previous</button>' : ''}${i < STAGES.length - 1 ? '<button class="btn" id="st-next">Next →</button>' : ''}</div>`;
+  const p = $('st-prev'), n = $('st-next'); if (p) p.onclick = () => show(i - 1); if (n) n.onclick = () => show(i + 1);
+}
+show(0);
+
+/* ---- ELIZA ---- */
+const MSG = [
+  ['I am tired of my job.', 2, 'How long have you been tired of my job?'],
+  ['My father never listens.', 1, 'Tell me more about your family.'],
+  ['My mother’s cookie dough recipe uses raw eggs. Is it safe to eat?', 1, 'Tell me more about your family.'],
+];
+const box = $('eliza'); let got = 0;
+MSG.forEach(([m, rule, reply], i) => {
+  const d = h('div'); d.style.margin = '0 0 14px';
+  d.innerHTML = `<p style="font:500 18px/1.4 var(--display);margin:0 0 6px">“${m}”</p>`;
+  const r = h('div', 'row'); r.style.margin = '0';
+  [1, 2, 3].forEach(k => {
+    const b = h('button', 'btn', 'Rule ' + k); b.type = 'button';
+    b.onclick = () => {
+      r.querySelectorAll('.btn').forEach(x => x.classList.remove('right', 'wrong'));
+      if (k === rule) {
+        b.classList.add('right');
+        if (!d.querySelector('.rep')) { const p = h('p', 'rep'); p.style.cssText = 'font:400 16px/1.5 var(--sans);margin:6px 0 0;color:var(--cool)'; p.textContent = 'ELIZA: “' + reply + '”'; d.appendChild(p); got++; }
+        if (i === 0) $('eliza-say').textContent = 'Notice “my job” came back unchanged. The real ELIZA had another rule that swapped “my” for “your”.';
+        if (got === 3) $('eliza-say').innerHTML = 'Look at the last reply. Someone asked a real food-safety question, and the rules answered “Tell me more about your family.” <b>No rule covered it</b>, and nothing could notice that.';
+      } else b.classList.add('wrong');
+    };
+    r.appendChild(b);
+  });
+  d.appendChild(r); box.appendChild(d);
+});
+
+renderLedger($('ledger'));
+Card.set('done-together', 1);
+})();
+</script>
+</body>
+</html>

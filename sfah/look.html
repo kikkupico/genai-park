@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 Look · You Are the Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="look">
+
+<header class="page wrap">
+  <div class="top"><div class="num">02</div><div><p class="eyebrow">Move two</p><h1>Look</h1></div></div>
+  <p class="claim">A guess is only as good as what it gets to see, and what it chooses to look at.</p>
+  <div class="role">On this page you are <b>a context window</b>, then <b>a three-slot memory</b>, then <b>attention</b>.</div>
+</header>
+
+<!-- 1 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">1 / 5</p>
+    <h2>See only what the model sees</h2>
+    <div class="try">
+      <span class="try-label you">You are the model</span>
+      <h3>Widen the window</h3>
+      <p class="ask">This is everything you have read: eight short lines of tokens. Click a token to see where it appears.</p>
+      <div id="corpus-w"></div>
+      <p class="ask" style="margin-top:20px">Now a new line, with the next token blank. You can see only the tokens inside your window, the way early models could. Before you move the slider, use the corpus to decide what could go in the blank. Then widen the window.</p>
+      <p class="sent" id="sent"></p>
+      <div class="row"><span>sees</span><input type="range" id="win" min="1" max="15" step="1" value="2" aria-label="How many tokens back you can see"><span class="val" id="win-v"></span></div>
+      <svg id="fig-win" viewBox="0 0 640 200" role="img" aria-label="Probabilities for the blank"></svg>
+      <p class="feedback" id="win-say"></p>
+      <div class="row"><button class="btn ghost decode-btn" type="button">Decode the tokens</button></div>
+      <p class="feedback decoded-only">Decoded, the line is “I grew up in France with my grandmother, so to this day I speak fluent ___”. You found the answer without knowing any of it was about languages.</p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>With two tokens in view, your corpus offered four continuations, each seen once, so they were equally good bets. The token that settles it is eleven back. Your guess changed the moment the window reached it, and nothing you knew had changed. Only what you could see had.</p>
+        <p>Notice also that this line was not in your corpus. You linked the far-back token to the answer through a different line entirely, one that put the two side by side. A model has to learn that kind of link too.</p>
+        <p>The history of language models is largely a history of getting clues like that into view. The next three exercises go through the three main ways people tried.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">2 / 5</p>
+    <h2>Why not just count longer phrases?</h2>
+    <div class="try">
+      <span class="try-label you">You are a counting table</span>
+      <h3>How often have you seen this exact phrase?</h3>
+      <p class="ask">A counting model can only guess from phrases it has seen before. Lengthen the phrase, which is the end of the line you just read, and watch how often it turns up in a huge library of text. (Counts are illustrative, but the shape is real.)</p>
+      <p class="sent" id="sp-sent" style="font-size:20px"></p>
+      <div class="row"><span>phrase length</span><input type="range" id="sp" min="1" max="9" step="1" value="1" aria-label="Phrase length in tokens"><span class="val" id="sp-v"></span></div>
+      <svg id="fig-sp" viewBox="0 0 640 190" role="img" aria-label="How often each phrase length appears, on a log scale"></svg>
+      <p class="feedback" id="sp-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>Every token you add divides the count. By seven or eight tokens, the exact phrase has almost certainly never appeared before, even in billions of words of text. A counting table with nothing to count can't guess at all. This is called <em>sparsity</em>, and it kept counting models stuck at two or three words of context for decades.</p>
+        <p>In the last exercise you got round it. The new line wasn't in your corpus, but you connected one of its tokens to an answer you'd seen elsewhere, because you weren't storing whole phrases. You were storing something more general. The machine version of that needs move 03, <a href="place.html">Place</a>, and a different way of looking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">3 / 5</p>
+    <h2>Carry a memory along</h2>
+    <div class="try">
+      <span class="try-label you">You are a recurrent network</span>
+      <h3>Read with only three slots of memory</h3>
+      <p class="ask">A new line arrives one token at a time, and each token disappears once you've dealt with it. You have three memory slots. Keep a token by putting it in an empty slot, or replace a token by clicking its slot. You will be asked a question at the end, and you don't know what it is.</p>
+      <p class="incoming" id="m-in"></p>
+      <div class="row"><button class="btn acc" id="m-keep">Keep it</button><button class="btn" id="m-pass">Let it go</button><span class="mono" id="m-count" style="color:var(--ink2)"></span></div>
+      <div class="slots" id="slots"></div>
+      <div id="m-q" class="hidden">
+        <p class="ask" style="margin-top:14px"><b>The question:</b> which token came straight after <span id="m-ctx"></span>?</p>
+        <div class="row" id="m-opts"></div>
+      </div>
+      <p class="feedback" id="m-say"></p>
+      <div class="row"><button class="btn ghost" id="m-reset">Read it again</button><button class="btn ghost decode-btn" type="button">Decode the tokens</button></div>
+      <p class="feedback decoded-only">Decoded, the line was “Maria packed her violin, kissed her brother goodbye, and boarded the overnight train to Vienna, where at last she would audition for the orchestra”, and the question was what she packed. A reader of English could have guessed that the instrument would matter. You and the network had no way to know.</p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You were a recurrent network. You carried a fixed-size memory along the line and updated it at every token, without knowing what you would need later. Most of what went past was lost. Whatever survived had to be chosen early, on a hunch, and with no meaning to go on, your hunches were close to blind.</p>
+        <p>The 1990 recurrent network kept its memory as one vector, rewritten in full at every step, so old clues faded within a few words. The 1997 LSTM added <em>gates</em>, learned keep-or-forget switches much like your two buttons. Over millions of examples, the gates learn which kinds of tokens tend to matter later, so one token, like the answer here, could survive a long stretch of text. That was a big improvement. But the bottleneck stayed. Translation models in 2014 still squeezed a whole source sentence into one memory before writing the translation, and they handled long sentences badly.</p>
+      </div>
+      <div><div class="aside"><b>What you might have noticed</b>The hard part wasn't memory size. It was deciding what to keep before you knew the question. A better idea is to keep everything, and decide what to look at only once you know what you need.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">4 / 5</p>
+    <h2>Keep everything, look where it matters</h2>
+    <div class="try">
+      <span class="try-label you">You are attention</span>
+      <h3>Score every token with a dot product</h3>
+      <p class="ask">You are the token outlined in blue. You send out a <em>query</em>, a vector that says what you're looking for. Every other token offers a <em>key</em>, printed under it. Your attention to a token is query · key: multiply the first numbers, multiply the second numbers, add. Click the token you'll attend to most. Then switch the last token of the line and do it again.</p>
+      <svg id="fig-attn" viewBox="0 0 640 120" role="img" aria-label="Attention from the outlined token to the others" style="margin-bottom:-6px"></svg>
+      <div class="ksent" id="w-sent"></div>
+      <div class="row"><span>The last token is</span><button class="btn" id="w-big" aria-pressed="true"></button><button class="btn" id="w-small" aria-pressed="false"></button><span>Your query: <b class="mono" id="w-q"></b></span></div>
+      <p class="feedback" id="w-say"></p>
+      <div class="row"><button class="btn ghost decode-btn" type="button">Decode the tokens</button></div>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You scored every token with one multiply-and-add, and the highest score won most of your attention. The scores go through a softmax, the same squashing as the temperature dial in move 01, so one strong match takes most of the weight. When the last token changed, your query changed, and your attention jumped to a different token. Decode the line: it is “The trophy didn't fit in the suitcase because it was too big”, and you just worked out what <em>it</em> means without reading a word.</p>
+        <p>In a transformer, every token does this to every other token, in every layer. Alongside its key, each token offers a <em>value</em>, what it would contribute, and the asking token takes in a blend of values weighted by attention. Nothing has to be squeezed through a memory, because everything stays in view. Where did your query and the keys come from? Training. Earlier layers had already mixed “too big” into <em>it</em>, and the model learned keys and queries that make the right tokens match. (In the 2017 transformer's encoder, each token can see the whole line, ending included.)</p>
+      </div>
+      <div><div class="aside"><b>The price</b>Every word looks at every other word, so the cost grows with the square of the text length. Much later engineering is about making long contexts affordable.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="part">
+  <div class="wrap">
+    <p class="part-n">5 / 5</p>
+    <h2>Learn from what you are shown</h2>
+    <div class="try">
+      <span class="try-label you">You are a model being prompted</span>
+      <h3>Pick up a rule from three examples</h3>
+      <p class="ask">Nobody will tell you the rule. Work it out from the three examples, then build the last answer by tapping tokens.</p>
+      <div id="fs-ex" class="fs-ex"></div>
+      <div class="tokkeys" id="fs-keys" style="margin-top:10px"></div>
+      <div class="row"><button class="btn ghost" id="fs-back">Undo</button><button class="btn ghost decode-btn" type="button">Decode the tokens</button></div>
+      <p class="feedback" id="fs-say"></p>
+    </div>
+    <div class="after">
+      <div class="text">
+        <p class="label">What you just did</p>
+        <p>You learned a task, reversing a sequence, without anyone changing your brain. The examples were in front of you, you looked at them, and you did the same thing. In 2020 a large enough language model was shown to do the same: put a few examples in the prompt and it carries on the pattern. This is called <em>in-context learning</em>.</p>
+        <p>This makes looking the cheapest move to change after training. A <b>prompt</b> is context. <b>Retrieval</b> means fetching relevant documents and adding them to the context, so the model can read facts it never memorised. <b>Chain of thought</b> means letting the model write its working first, so it can look at its own intermediate steps. In every case the model is unchanged and only what it sees has changed.</p>
+      </div>
+      <div class="evidence">
+        <p class="label">The papers that turned this dial</p>
+        <ol>
+          <li><b>1990</b><div><cite>Finding Structure in Time</cite><span>A network carries a running memory from word to word.</span></div></li>
+          <li><b>1997</b><div><cite>Long Short-Term Memory</cite><span>Gates decide what that memory keeps.</span></div></li>
+          <li><b>2014</b><div><cite>Neural Machine Translation by Jointly Learning to Align and Translate</cite><span>Attention: look back at the source words you need.</span></div></li>
+          <li><b>2017</b><div><cite>Attention Is All You Need</cite><span>The transformer drops the memory and keeps only the looking.</span></div></li>
+          <li><b>2020</b><div><cite>Language Models are Few-Shot Learners</cite><span>A few examples in the prompt teach a task.</span></div></li>
+          <li><b>2020</b><div><cite>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</cite><span>Fetch relevant passages and put them in view.</span></div></li>
+          <li><b>2022</b><div><cite>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</cite><span>Write out the steps, then look at them.</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <p class="rule"><small>Rule of thumb</small>When a model gets something wrong, first ask whether the answer was within its view.</p>
+  </div>
+</section>
+
+<div id="pager"></div>
+
+<script src="common.js"></script>
+<script>
+(() => {
+/* Bar chart with token labels. */
+function tokBars(svg, lex, words, base) {
+  const b = bars(svg, words.map(() => ''), base, { accent: -1 }), W = 640, slot = (W - 40) / words.length;
+  words.forEach((w, i) => tokSvg(svg, lex, w, 20 + i * slot + slot / 2, base + 18));
+  return b;
+}
+
+/* ---- 1. window ---- */
+const LW = makeLex(['France', 'Spain', 'Japan', 'Germany', 'French', 'Spanish', 'Japanese', 'German', 'speak', 'fluent', 'i', 'people', 'in', 'she', 'can', 'he', 'they',
+  'grew', 'up', 'with', 'my', 'grandmother', 'so', 'to', 'this', 'day'], 31);
+const CW = ['people in France speak French', 'people in Spain speak Spanish', 'people in Japan speak Japanese', 'people in Germany speak German',
+  'she can speak fluent Spanish', 'he can speak fluent Japanese', 'they speak fluent German', 'i speak fluent French'];
+corpusView($('corpus-w'), CW, LW);
+const WORDS = 'i grew up in France with my grandmother so to this day i speak fluent'.split(' ');
+const sent = $('sent');
+const spans = WORDS.map(w => { const t = tok(LW, w); sent.appendChild(t); return t; });
+sent.appendChild(h('span', 'blank', '?'));
+const LANGS = ['French', 'Spanish', 'Japanese', 'German'];
+const wb = tokBars($('fig-win'), LW, LANGS, 160);
+const fr = WORDS.indexOf('France');
+function drawW() {
+  const n = +$('win').value, start = WORDS.length - n, sees = start <= fr;
+  spans.forEach((s, i) => s.classList.toggle('out', i < start));
+  const p = sees ? [.85, .05, .05, .05] : [.25, .25, .25, .25];
+  wb.forEach((b, i) => b.set(p[i], .9));
+  $('win-v').textContent = n + (n === 1 ? ' token' : ' tokens');
+  const say = $('win-say'); say.innerHTML = '';
+  if (sees) say.append('Now ', tok(LW, 'France'), ` is in view, ${WORDS.length - fr} tokens back. Line 1 of your corpus puts it next to `, tok(LW, 'French'), ', and the guess snaps into place.');
+  else say.append(n <= 3 ? 'In your corpus, four different tokens followed this, once each. Within this window they are all equally good bets. The clue is outside it.' : 'Nothing in this window tells the four apart. The clue is still outside it.');
+}
+$('win').addEventListener('input', drawW); drawW();
+
+/* ---- 2. sparsity ---- */
+const PH = 'my grandmother so to this day i speak fluent'.split(' ');
+const COUNTS = [2400000, 410000, 98000, 6100, 310, 12, 1, 0, 0]; // illustrative
+const spS = $('sp-sent');
+const spSp = PH.map(w => { const t = tok(LW, w); spS.appendChild(t); return t; });
+const sp = $('fig-sp');
+const lx = i => 50 + i * 64, ly = c => c <= 0 ? 160 : 160 - Math.log10(c) / 7 * 140;
+el('line', { x1: 30, x2: 620, y1: 160, y2: 160, stroke: INK, 'stroke-width': 1.5 }, sp);
+[1, 100, 10000, 1000000].forEach(v => { el('line', { x1: 30, x2: 620, y1: ly(v), y2: ly(v), stroke: RULE }, sp); tx(sp, 34, ly(v) - 4, v.toLocaleString(), { 'font-size': 11, fill: INK3, 'font-family': 'IBM Plex Mono' }); });
+const spBars = COUNTS.map((c, i) => {
+  const r = el('rect', { x: lx(i) + 20, y: 160, width: 34, height: 0, fill: INK3, rx: 2, style: 'transition:all .3s' }, sp);
+  tx(sp, lx(i) + 37, 180, (i + 1) + (i ? '' : ' token'), { 'text-anchor': 'middle', 'font-size': 12, fill: INK2 });
+  return r;
+});
+function drawSp() {
+  const n = +$('sp').value;
+  spSp.forEach((s, i) => s.classList.toggle('out', i < PH.length - n));
+  spBars.forEach((r, i) => {
+    const on = i < n, c = COUNTS[i], y = c ? ly(c) : 158;
+    r.setAttribute('y', on ? y : 160); r.setAttribute('height', on ? 160 - y : 0);
+    r.setAttribute('fill', i === n - 1 ? ACC : INK3);
+  });
+  const c = COUNTS[n - 1];
+  $('sp-v').textContent = n + (n === 1 ? ' token' : ' tokens');
+  $('sp-say').innerHTML = c > 1000 ? `Seen <b>${c.toLocaleString()}</b> times. Plenty to count from.`
+    : c > 1 ? `Seen only <b>${c}</b> times. The counts for what comes next are getting thin.`
+    : c === 1 ? 'Seen <b>once</b>. Whatever came next that one time is all the table knows.'
+    : '<b>Never seen.</b> The table is empty here, and a counting model has nothing to say.';
+}
+$('sp').addEventListener('input', drawSp); drawSp();
+
+/* ---- 3. three-slot memory ---- */
+const STREAM = 'Maria packed her violin kissed her brother goodbye and boarded the overnight train to Vienna where at last she would audition for the orchestra'.split(' ');
+const LM = makeLex(['violin', 'piano', 'cello', 'flute', 'Maria', 'packed', 'her', 'kissed', 'brother', 'goodbye', 'and', 'boarded', 'the', 'overnight', 'train', 'to', 'Vienna',
+  'where', 'at', 'last', 'she', 'would', 'audition', 'for', 'orchestra'], 47);
+['packed', 'her'].forEach(w => $('m-ctx').appendChild(tok(LM, w)));
+let k, slots;
+const slotsEl = $('slots');
+function mReset() { k = 0; slots = [null, null, null]; $('m-q').classList.add('hidden'); $('m-say').textContent = ''; $('m-opts').innerHTML = ''; mDraw(); }
+function mDraw() {
+  slotsEl.innerHTML = '';
+  slots.forEach((w, i) => {
+    const s = h('div', 'slot' + (w ? ' full' : '')); if (w) s.appendChild(tok(LM, w)); else s.textContent = 'empty';
+    s.title = w ? 'Replace this with the incoming token' : '';
+    s.onclick = () => { if (k < STREAM.length && w) { slots[i] = STREAM[k]; adv(); } };
+    slotsEl.appendChild(s);
+  });
+  const done = k >= STREAM.length;
+  $('m-in').innerHTML = ''; if (done) $('m-in').textContent = '(the line is over)'; else $('m-in').appendChild(tok(LM, STREAM[k]));
+  $('m-count').textContent = done ? '' : `token ${k + 1} of ${STREAM.length}`;
+  $('m-keep').disabled = done || !slots.includes(null);
+  $('m-pass').disabled = done;
+  if (done) ask();
+}
+function adv() { k++; mDraw(); }
+$('m-keep').onclick = () => { const i = slots.indexOf(null); if (i >= 0) { slots[i] = STREAM[k]; adv(); } };
+$('m-pass').onclick = adv;
+function ask() {
+  if (!$('m-q').classList.contains('hidden')) return;
+  $('m-q').classList.remove('hidden');
+  ['piano', 'violin', 'cello', 'flute'].forEach(w => {
+    const b = h('button', 'btn'); b.type = 'button'; b.style.padding = '4px 8px'; b.appendChild(tok(LM, w));
+    b.onclick = () => {
+      $('m-opts').querySelectorAll('.btn').forEach(x => x.classList.remove('right', 'wrong'));
+      const ok = w === 'violin'; b.classList.add(ok ? 'right' : 'wrong');
+      const had = slots.includes('violin'), say = $('m-say'); say.innerHTML = '';
+      if (had) say.append('You kept ', tok(LM, 'violin'), `, token 4 of ${STREAM.length}, all the way through. A lucky hunch, or a good one: the kind an LSTM's gates learn to make.`);
+      else {
+        say.append('Your memory ends with ');
+        slots.filter(Boolean).forEach(x => say.append(tok(LM, x), ' '));
+        say.append(slots.some(Boolean) ? '. ' : 'nothing. ', 'The answer, ', tok(LM, 'violin'), `, went past as token 4, and you ${ok ? 'remembered it anyway, outside your slots. A network can’t do that.' : 'couldn’t know you’d need it.'}`);
+      }
+      Card.set('look-memory', slots.filter(Boolean).join(', ')); Card.set('look-kept', had ? 'yes' : 'no'); Card.set('done-look', 1);
+    };
+    $('m-opts').appendChild(b);
+  });
+}
+$('m-reset').onclick = mReset; mReset();
+
+/* ---- 4. attention as dot products ---- */
+const LA = makeLex(['trophy', 'suitcase', 'it', 'big', 'small', 'the', 'didn’t', 'fit', 'in', 'because', 'was', 'too'], 59);
+const WS = 'the trophy didn’t fit in the suitcase because it was too'.split(' ');
+const KEY = { the: [0, 0], trophy: [2, .5], 'didn’t': [.2, -.5], fit: [.5, .5], in: [0, -.3], suitcase: [-.5, 2], because: [.3, 0], was: [0, .2], too: [.3, .3] };
+const QUERY = { big: [2, 1], small: [-1, 2] };
+const IT = WS.indexOf('it'), TROPHY = 1, SUIT = WS.indexOf('suitcase');
+const wsEl = $('w-sent'), wsSp = [], dots = [];
+WS.forEach((w, i) => {
+  const col = h('div', 'kcol'); const t = tok(LA, w, { cls: i === IT ? 'in' : 'click' });
+  if (i !== IT) t.onclick = () => pick(i);
+  const kv = h('small', 'mono', i === IT ? 'query' : KEY[w].map(v => v.toFixed(1)).join(', '));
+  const d = h('small', 'mono dot', ''); dots.push(d);
+  col.append(t, kv, d); wsEl.appendChild(col); wsSp.push(t);
+});
+const endCol = h('div', 'kcol'); wsEl.appendChild(endCol);
+$('w-big').appendChild(tok(LA, 'big')); $('w-small').appendChild(tok(LA, 'small'));
+let ending = 'big', answered = { big: false, small: false };
+const fa = $('fig-attn');
+const fmtV = v => `(${v.map(x => x.toFixed(1)).join(', ')})`;
+function weights() {
+  const q = QUERY[ending], sc = WS.map((w, i) => i === IT ? -Infinity : q[0] * KEY[w][0] + q[1] * KEY[w][1]);
+  const e = sc.map(z => isFinite(z) ? Math.exp(z) : 0), s = e.reduce((a, b) => a + b, 0);
+  return { sc, wt: e.map(v => v / s) };
+}
+function arcs(show) {
+  fa.innerHTML = ''; dots.forEach(d => d.textContent = '');
+  if (!show) return;
+  const { sc, wt } = weights();
+  sc.forEach((v, i) => { if (i !== IT) dots[i].textContent = '= ' + v.toFixed(1); });
+  const r0 = fa.getBoundingClientRect(), k = 640 / r0.width;
+  const cx = i => { const r = wsSp[i].getBoundingClientRect(); return (r.left + r.width / 2 - r0.left) * k; };
+  const x0 = cx(IT);
+  wt.forEach((v, i) => {
+    if (i === IT || v < .01) return; const x1 = cx(i), mid = (x0 + x1) / 2, top = 110 - Math.min(100, 24 + Math.abs(x1 - x0) * .32);
+    el('path', { d: `M${x0} 116 Q${mid} ${top} ${x1} 116`, fill: 'none', stroke: ACC, 'stroke-width': 1 + v * 12, opacity: .25 + v, 'stroke-linecap': 'round' }, fa);
+    if (v > .1) tx(fa, mid, (top + 116) / 2 - 6, Math.round(v * 100) + '%', { 'text-anchor': 'middle', 'font-size': 12, fill: ACC, 'font-family': 'IBM Plex Mono' });
+  });
+}
+function pick(i) {
+  const want = ending === 'big' ? TROPHY : SUIT;
+  wsSp.forEach(s => s.classList.remove('nxt', 'hit'));
+  wsSp[i].classList.add(i === want ? 'hit' : 'nxt');
+  const q = QUERY[ending], kk = KEY[WS[i]], d = q[0] * kk[0] + q[1] * kk[1], m = (a, b) => `${a < 0 ? `(${a})` : a}×${b < 0 ? `(${b})` : b}`;
+  const say = $('w-say'); say.innerHTML = '';
+  if (i === want) {
+    answered[ending] = true; arcs(true);
+    say.append('Right: ', tok(LA, WS[i]), ` scores ${m(q[0], kk[0])} + ${m(q[1], kk[1])} = ${d.toFixed(1)}, the highest. After the softmax it takes ${Math.round(weights().wt[i] * 100)}% of your attention. `);
+    say.insertAdjacentHTML('beforeend', answered.big && answered.small ? 'Both right. One token changed at the end, your query changed with it, and your attention jumped to a different token.' : 'Now switch the last token and score again.');
+    if (answered.big && answered.small) { Card.set('look-attn', 'both'); Card.set('done-look', 1); }
+  } else say.append(tok(LA, WS[i]), ` scores ${m(q[0], kk[0])} + ${m(q[1], kk[1])} = ${d.toFixed(1)}. Is anything higher?`);
+}
+function setEnd(e) {
+  ending = e; endCol.innerHTML = ''; endCol.appendChild(tok(LA, e));
+  $('w-big').setAttribute('aria-pressed', e === 'big'); $('w-small').setAttribute('aria-pressed', e === 'small');
+  $('w-q').textContent = fmtV(QUERY[e]);
+  wsSp.forEach(s => s.classList.remove('nxt', 'hit'));
+  $('w-say').textContent = answered[e] ? '' : 'Click the token whose key gives the biggest dot product with your query.';
+  arcs(answered[e]);
+}
+$('w-big').onclick = () => setEnd('big'); $('w-small').onclick = () => setEnd('small');
+addEventListener('resize', () => { if (answered[ending]) arcs(true); });
+setEnd('big');
+
+/* ---- 5. few-shot, in tokens ---- */
+const LF = makeLex('blickt rams onepv'.replace(/ /g, '').split(''), 71);
+const EX = [['blick', 'kcilb'], ['tram', 'mart'], ['stone', 'enots']], TEST = 'plover';
+const exEl = $('fs-ex');
+const seq = (w, box) => [...w].forEach(c => box.appendChild(tok(LF, c)));
+EX.forEach(([a, b]) => { const r = h('div', 'fs-row'); const A = h('span'), B = h('span'); seq(a, A); seq(b, B); r.append(A, h('span', 'arrow', '→'), B); exEl.appendChild(r); });
+const tr = h('div', 'fs-row'), TA = h('span'), ans = h('span', 'fs-ans'); seq(TEST, TA); tr.append(TA, h('span', 'arrow', '→'), ans); exEl.appendChild(tr);
+let built = [];
+function fsDraw() {
+  ans.innerHTML = ''; built.forEach(c => ans.appendChild(tok(LF, c)));
+  for (let i = built.length; i < TEST.length; i++) ans.appendChild(h('span', 'tok-blank'));
+  const want = [...TEST].reverse().join(''), got = built.join('');
+  if (got === want) { $('fs-say').innerHTML = '<b>Right.</b> You worked out the rule from three examples, with no other instruction and no idea what any token meant.'; Card.set('look-fewshot', 'yes'); Card.set('done-look', 1); }
+  else if (built.length === TEST.length) $('fs-say').textContent = 'Not quite. Look again at what happened to the second example.';
+  else $('fs-say').textContent = '';
+}
+[...new Set(TEST)].sort((a, b) => LF[a].id - LF[b].id).forEach(c => {
+  const b = h('button'); b.type = 'button'; b.setAttribute('aria-label', 'token ' + LF[c].id); b.appendChild(tok(LF, c));
+  b.onclick = () => { if (built.length < TEST.length) { built.push(c); fsDraw(); } };
+  $('fs-keys').appendChild(b);
+});
+$('fs-back').onclick = () => { built.pop(); fsDraw(); };
+fsDraw();
+
+})();
+</script>
+</body>
+</html>
